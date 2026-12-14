@@ -1,0 +1,198 @@
+partial alphanumeric_keys
+xkb_symbols "bds" {
+    include "bg(bds)"
+    name[Group1]= "Macedonian (BDS-based, v3)";
+
+    key <AD02> { [     Cyrillic_u,     Cyrillic_U ] };
+    key <AD03> { [    Cyrillic_ie,    Cyrillic_IE,          U0450,          U0400 ] };
+    key <AD04> { [     Cyrillic_i,     Cyrillic_I,          U045D,          U040D ] };
+    key <AD05> { [   Cyrillic_sha,   Cyrillic_SHA ] };
+    replace key <AD06> { [  Macedonia_kje,  Macedonia_KJE ] };
+    key <AD07> { [    Cyrillic_ka,    Cyrillic_KA ] };
+    key <AD08> { [    Cyrillic_es,    Cyrillic_ES ] };
+    key <AD09> { [    Cyrillic_de,    Cyrillic_DE ] };
+    key <AD10> { [    Cyrillic_ze,    Cyrillic_ZE ] };
+    key <AD11> { [   Cyrillic_tse,   Cyrillic_TSE ] };
+    replace key <AD12> { [  Macedonia_dse,  Macedonia_DSE ] };
+    replace key <AC01> { [   Cyrillic_nje,   Cyrillic_NJE ] };
+    replace key <AC02> { [   Cyrillic_lje,   Cyrillic_LJE ] };
+    key <AC03> { [     Cyrillic_a,     Cyrillic_A ] };
+    key <AC04> { [     Cyrillic_o,     Cyrillic_O ] };
+    key <AC05> { [   Cyrillic_zhe,   Cyrillic_ZHE ] };
+    key <AC06> { [   Cyrillic_ghe,   Cyrillic_GHE ] };
+    key <AC07> { [    Cyrillic_te,    Cyrillic_TE ] };
+    key <AC08> { [    Cyrillic_en,    Cyrillic_EN ] };
+    key <AC09> { [    Cyrillic_ve,    Cyrillic_VE ] };
+    key <AC10> { [    Cyrillic_em,    Cyrillic_EM ] };
+    key <AC11> { [   Cyrillic_che,   Cyrillic_CHE ] };
+    replace key <AB01> { [  Cyrillic_dzhe,  Cyrillic_DZHE ] };
+    replace key <AB02> { [    Cyrillic_je,    Cyrillic_JE ] };
+    replace key <AB03> { [          grave,      semicolon,       NoSymbol,        section ] };
+    replace key <AB04> { [  Macedonia_gje,  Macedonia_GJE ] };
+    key <AB05> { [    Cyrillic_ef,    Cyrillic_EF ] };
+    key <AB06> { [    Cyrillic_ha,    Cyrillic_HA ] };
+    key <AB07> { [    Cyrillic_pe,    Cyrillic_PE ] };
+    key <AB08> { [    Cyrillic_er,    Cyrillic_ER ] };
+    key <AB09> { [    Cyrillic_el,    Cyrillic_EL ] };
+    key <AB10> { [    Cyrillic_be,    Cyrillic_BE ] };
+    include "level3(ralt_switch)"
+};
+partial alphanumeric_keys
+xkb_symbols "bdsplus" {
+    include "bg(bds)"
+    name[Group1]= "Macedonian (BDS-adjusted, v3)";
+
+    key <AD02> { [     Cyrillic_u,     Cyrillic_U ] };
+    key <AD03> { [    Cyrillic_ie,    Cyrillic_IE,          U0450,          U0400 ] };
+    replace key <AD04> { [    Cyrillic_ze,    Cyrillic_ZE ] };
+    key <AD05> { [   Cyrillic_sha,   Cyrillic_SHA ] };
+    replace key <AD06> { [  Macedonia_gje,  Macedonia_GJE ] };
+    key <AD07> { [    Cyrillic_ka,    Cyrillic_KA ] };
+    replace key <AD08> { [    Cyrillic_je,    Cyrillic_JE ] };
+    key <AD09> { [    Cyrillic_de,    Cyrillic_DE ] };
+    replace key <AD10> { [  Macedonia_kje,  Macedonia_KJE ] };
+    key <AD11> { [   Cyrillic_tse,   Cyrillic_TSE ] };
+    replace key <AD12> { [   Cyrillic_nje,   Cyrillic_NJE ] };
+    replace key <AC01> { [     Cyrillic_i,     Cyrillic_I,          U045D,          U040D ] };
+    replace key <AC02> { [     Cyrillic_o,     Cyrillic_O ] };
+    key <AC03> { [     Cyrillic_a,     Cyrillic_A ] };
+    replace key <AC04> { [    Cyrillic_es,    Cyrillic_ES ] };
+    key <AC05> { [   Cyrillic_zhe,   Cyrillic_ZHE ] };
+    key <AC06> { [   Cyrillic_ghe,   Cyrillic_GHE ] };
+    replace key <AC07> { [    Cyrillic_ve,    Cyrillic_VE ] };
+    key <AC08> { [    Cyrillic_en,    Cyrillic_EN ] };
+    replace key <AC09> { [    Cyrillic_te,    Cyrillic_TE ] };
+    key <AC10> { [    Cyrillic_em,    Cyrillic_EM ] };
+    key <AC11> { [   Cyrillic_che,   Cyrillic_CHE ] };
+    replace key <AB01> { [   Cyrillic_lje,   Cyrillic_LJE ] };
+    replace key <AB02> { [  Macedonia_dse,  Macedonia_DSE ] };
+    replace key <AB03> { [          grave,      semicolon,       NoSymbol,        section ] };
+    replace key <AB04> { [  Cyrillic_dzhe,  Cyrillic_DZHE ] };
+    key <AB05> { [    Cyrillic_ef,    Cyrillic_EF ] };
+    key <AB06> { [    Cyrillic_ha,    Cyrillic_HA ] };
+    key <AB07> { [    Cyrillic_pe,    Cyrillic_PE ] };
+    key <AB08> { [    Cyrillic_er,    Cyrillic_ER ] };
+    key <AB09> { [    Cyrillic_el,    Cyrillic_EL ] };
+    key <AB10> { [    Cyrillic_be,    Cyrillic_BE ] };
+    include "level3(ralt_switch)"
+};
+partial alphanumeric_keys
+xkb_symbols "alternation" {
+    include "mk(basic)"
+    name[Group1]= "Macedonian (frequency-based, alternation, v2)";
+
+    key <AD01> { [    Cyrillic_je,    Cyrillic_JE ] };
+    key <AD02> { [    Cyrillic_de,    Cyrillic_DE ] };
+    key <AD03> { [    Cyrillic_ka,    Cyrillic_KA ] };
+    key <AD04> { [   Cyrillic_ghe,   Cyrillic_GHE ] };
+    key <AD05> { [   Cyrillic_che,   Cyrillic_CHE ] };
+    key <AD06> { [  Cyrillic_dzhe,  Cyrillic_DZHE ] };
+    key <AD07> { [    Cyrillic_ha,    Cyrillic_HA ] };
+    key <AD08> { [    Cyrillic_ie,    Cyrillic_IE ] };
+    key <AD09> { [     Cyrillic_u,     Cyrillic_U ] };
+    key <AD10> { [   Cyrillic_sha,   Cyrillic_SHA ] };
+    key <AD11> { [  Macedonia_kje,  Macedonia_KJE ] };
+    key <AD12> { [   Cyrillic_nje,   Cyrillic_NJE ] };
+    key <BKSL> { [  Macedonia_gje,  Macedonia_GJE ] };
+    key <AC01> { [    Cyrillic_er,    Cyrillic_ER ] };
+    key <AC02> { [    Cyrillic_te,    Cyrillic_TE ] };
+    key <AC03> { [    Cyrillic_en,    Cyrillic_EN ] };
+    key <AC04> { [    Cyrillic_ve,    Cyrillic_VE ] };
+    key <AC05> { [    Cyrillic_be,    Cyrillic_BE ] };
+    key <AC06> { [    Cyrillic_ef,    Cyrillic_EF ] };
+    key <AC07> { [     Cyrillic_a,     Cyrillic_A ] };
+    key <AC08> { [     Cyrillic_o,     Cyrillic_O ] };
+    key <AC09> { [     Cyrillic_i,     Cyrillic_I ] };
+    key <AC10> { [    Cyrillic_es,    Cyrillic_ES ] };
+    key <AC11> { [    Cyrillic_ze,    Cyrillic_ZE ] };
+    key <AB01> { [    Cyrillic_el,    Cyrillic_EL ] };
+    key <AB02> { [   Cyrillic_zhe,   Cyrillic_ZHE ] };
+    key <AB03> { [    Cyrillic_pe,    Cyrillic_PE ] };
+    key <AB04> { [    Cyrillic_em,    Cyrillic_EM ] };
+    key <AB05> { [   Cyrillic_tse,   Cyrillic_TSE ] };
+    key <AB06> { [  Macedonia_dse,  Macedonia_DSE ] };
+    key <AB07> { [   Cyrillic_lje,   Cyrillic_LJE ] };
+
+    // numero sign on Shift+7, ampersand on AltGr+7
+    key <AE07> { [ 7, numerosign, ampersand, ampersand ] };
+    include "level3(ralt_switch)"
+};
+partial alphanumeric_keys
+xkb_symbols "rolls" {
+    include "mk(basic)"
+    name[Group1]= "Macedonian (frequency-based, rolls, v2)";
+
+    key <AD01> { [    Cyrillic_el,    Cyrillic_EL ] };
+    key <AD02> { [    Cyrillic_ka,    Cyrillic_KA ] };
+    key <AD03> { [     Cyrillic_i,     Cyrillic_I ] };
+    key <AD04> { [    Cyrillic_em,    Cyrillic_EM ] };
+    key <AD05> { [   Cyrillic_tse,   Cyrillic_TSE ] };
+    key <AD06> { [   Cyrillic_zhe,   Cyrillic_ZHE ] };
+    key <AD07> { [   Cyrillic_sha,   Cyrillic_SHA ] };
+    key <AD08> { [  Macedonia_kje,  Macedonia_KJE ] };
+    key <AD09> { [     Cyrillic_u,     Cyrillic_U ] };
+    key <AD10> { [    Cyrillic_pe,    Cyrillic_PE ] };
+    key <AD11> { [    Cyrillic_ef,    Cyrillic_EF ] };
+    key <AD12> { [    Cyrillic_ha,    Cyrillic_HA ] };
+    key <BKSL> { [  Cyrillic_dzhe,  Cyrillic_DZHE ] };
+    key <AC01> { [    Cyrillic_er,    Cyrillic_ER ] };
+    key <AC02> { [    Cyrillic_en,    Cyrillic_EN ] };
+    key <AC03> { [     Cyrillic_a,     Cyrillic_A ] };
+    key <AC04> { [    Cyrillic_te,    Cyrillic_TE ] };
+    key <AC05> { [   Cyrillic_ghe,   Cyrillic_GHE ] };
+    key <AC06> { [    Cyrillic_ze,    Cyrillic_ZE ] };
+    key <AC07> { [    Cyrillic_de,    Cyrillic_DE ] };
+    key <AC08> { [     Cyrillic_o,     Cyrillic_O ] };
+    key <AC09> { [    Cyrillic_ie,    Cyrillic_IE ] };
+    key <AC10> { [    Cyrillic_ve,    Cyrillic_VE ] };
+    key <AC11> { [    Cyrillic_be,    Cyrillic_BE ] };
+    key <AB01> { [    Cyrillic_je,    Cyrillic_JE ] };
+    key <AB02> { [  Macedonia_gje,  Macedonia_GJE ] };
+    key <AB03> { [  Macedonia_dse,  Macedonia_DSE ] };
+    key <AB04> { [   Cyrillic_nje,   Cyrillic_NJE ] };
+    key <AB05> { [   Cyrillic_lje,   Cyrillic_LJE ] };
+    key <AB06> { [   Cyrillic_che,   Cyrillic_CHE ] };
+    key <AB07> { [    Cyrillic_es,    Cyrillic_ES ] };
+
+    // numero sign on Shift+7, ampersand on AltGr+7
+    key <AE07> { [ 7, numerosign, ampersand, ampersand ] };
+    include "level3(ralt_switch)"
+};
+partial alphanumeric_keys
+xkb_symbols "custom" {
+    include "bg(bds)"
+    name[Group1]= "Macedonian (custom proposal, v1)";
+
+    key <AD02> { [     Cyrillic_u,     Cyrillic_U ] };
+    replace key <AD03> { [     Cyrillic_i,     Cyrillic_I,          U045D,          U040D ] };
+    replace key <AD04> { [  Macedonia_kje,  Macedonia_KJE ] };
+    replace key <AD05> { [  Cyrillic_dzhe,  Cyrillic_DZHE ] };
+    replace key <AD06> { [   Cyrillic_tse,   Cyrillic_TSE ] };
+    replace key <AD07> { [   Cyrillic_che,   Cyrillic_CHE ] };
+    replace key <AD08> { [    Cyrillic_ka,    Cyrillic_KA ] };
+    replace key <AD09> { [    Cyrillic_el,    Cyrillic_EL ] };
+    replace key <AD10> { [    Cyrillic_pe,    Cyrillic_PE ] };
+    replace key <AD11> { [    Cyrillic_ha,    Cyrillic_HA ] };
+    replace key <AC01> { [    Cyrillic_es,    Cyrillic_ES ] };
+    replace key <AC02> { [    Cyrillic_ie,    Cyrillic_IE,          U0450,          U0400 ] };
+    key <AC03> { [     Cyrillic_a,     Cyrillic_A ] };
+    key <AC04> { [     Cyrillic_o,     Cyrillic_O ] };
+    replace key <AC05> { [   Cyrillic_sha,   Cyrillic_SHA ] };
+    replace key <AC06> { [    Cyrillic_em,    Cyrillic_EM ] };
+    key <AC07> { [    Cyrillic_te,    Cyrillic_TE ] };
+    key <AC08> { [    Cyrillic_en,    Cyrillic_EN ] };
+    replace key <AC09> { [    Cyrillic_er,    Cyrillic_ER ] };
+    replace key <AC10> { [    Cyrillic_ve,    Cyrillic_VE ] };
+    replace key <AC11> { [    Cyrillic_ef,    Cyrillic_EF ] };
+    replace key <AB01> { [    Cyrillic_ze,    Cyrillic_ZE ] };
+    replace key <AB02> { [  Macedonia_dse,  Macedonia_DSE ] };
+    replace key <AB03> { [   Cyrillic_lje,   Cyrillic_LJE ] };
+    replace key <AB04> { [   Cyrillic_nje,   Cyrillic_NJE ] };
+    replace key <AB05> { [  Macedonia_gje,  Macedonia_GJE ] };
+    replace key <AB06> { [   Cyrillic_ghe,   Cyrillic_GHE ] };
+    replace key <AB07> { [    Cyrillic_de,    Cyrillic_DE ] };
+    replace key <AB08> { [    Cyrillic_be,    Cyrillic_BE ] };
+    replace key <AB09> { [    Cyrillic_je,    Cyrillic_JE ] };
+    replace key <AB10> { [   Cyrillic_zhe,   Cyrillic_ZHE ] };
+    include "level3(ralt_switch)"
+};

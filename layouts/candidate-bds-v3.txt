@@ -1,0 +1,8 @@
+# Macedonian on the BDS skeleton: shared letters keep their BDS keys, Macedonian-only letters take
+# the keys of the related Bulgarian-only letters (щ>ќ ь>њ я>љ ю>џ й>ј э>ѓ). The key of ъ gives the
+# grave accent (Shift: semicolon), and ѕ takes the semicolon key right of ц.
+# cost=4.3626; cheapest order of the seven letters on the same keys=4.2420
+# Rows: Q..\ (13 keys), A..' (11 keys), Z../ (10 keys); _ = punctuation
+_ у е и ш ќ к с д з ц ѕ _
+њ љ а о ж г т н в м ч
+џ ј _ ѓ ф х п р л б

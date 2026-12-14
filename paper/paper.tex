@@ -1,0 +1,1736 @@
+% Compile with LuaLaTeX and biber:  latexmk -lualatex paper.tex
+% Structure follows the Nature article format: summary paragraph, untitled introduction,
+% Results, Discussion, Methods, availability statements, references, Extended Data.
+% Citations and references follow APA 7th edition (biblatex-apa), as requested by the author.
+% Tables, figures and numbers are read from generated/ (python3 scripts/make_paper_tables.py).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{CMU Serif}
+\setsansfont{CMU Sans Serif}
+\setmonofont{CMU Typewriter Text}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage[style=apa,backend=biber]{biblatex}
+\addbibresource{references.bib}
+\AtBeginBibliography{\emergencystretch=3em}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{caption}
+\captionsetup{labelfont=bf,labelsep=space}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\makeatletter
+\newcommand{\tabinput}[1]{\@@input #1.tex }
+\makeatother
+\newcommand{\mk}[1]{#1}
+% the Glagolitic letters of the introduction; the main font has no Glagolitic
+\newfontfamily\glagfont{FreeSerif}[Scale=MatchUppercase]
+\newcommand{\glagshta}{{\glagfont\char"2C1B}}
+\newcommand{\glagzhd}{{\glagfont\char"2C06\char"2C04}}
+\newcommand{\EDT}[1]{Extended Data Table~\ref{#1}}
+\input{generated/numbers}
+\input{search}
+
+\colorlet{fP}{red!30}
+\colorlet{fR}{orange!38}
+\colorlet{fM}{green!30}
+\colorlet{fI}{blue!22}
+\tikzset{key/.style={rounded corners=1.5pt,draw=black!70},
+         fP/.style={fill=fP}, fR/.style={fill=fR}, fM/.style={fill=fM}, fI/.style={fill=fI},
+         share/.style={font=\tiny,text=black!65}}
+\newcommand{\keyboard}[1]{%
+  \begin{tikzpicture}[x=0.92cm,y=0.92cm]\input{generated/kbd-#1}\end{tikzpicture}}
+\newcommand{\phonekeyboard}[1]{%
+  \begin{tikzpicture}[x=0.58cm,y=0.58cm]\input{generated/kbd-phone-#1}\end{tikzpicture}}
+
+\title{Letter statistics of Macedonian and frequency-based keyboard layouts}
+\author{Riste Petrov\textsuperscript{1,2}\\[6pt]
+{\small \textsuperscript{1}Goce Delčev University, Štip, North Macedonia}\\
+{\small \textsuperscript{2}Faculty of Economics and Business Administration,}\\
+{\small Sofia University ``St.\ Kliment Ohridski'', Sofia, Bulgaria}\\[2pt]
+{\small e-mail: \texttt{riste@uni-sofia.bg}\quad ORCID: \href{https://orcid.org/0009-0007-8270-1503}{0009-0007-8270-1503}}}
+\date{}
+
+% a float never comes before the text that cites it
+\usepackage{flafter}
+\usepackage{placeins}
+\usepackage{needspace}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+% floats stay close to the text that cites them
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\AtBeginDocument{\renewcommand{\figureautorefname}{Fig.}}
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------------------------
+% Summary paragraph
+% ---------------------------------------------------------------------------------------
+\noindent\textbf{%
+Keyboard layouts designed from letter frequencies have existed for Bulgarian since 1907 and for
+English since the 1930s, but Macedonian is still typed on a layout that copies the QWERTY
+positions. Here we show, using \AllTokens~million tokens of web text and subtitles, that
+ranked letter frequencies of Macedonian follow the negative hypergeometric distribution with a
+parameter $K$ higher than in five other Slavic languages. Across \KtTexts\ texts $K$ falls with
+the share of the rarest letters, and spelling conventions account for about half of the
+difference from Bulgarian. The standard layout places \StdRest\% of letters on the
+resting keys and makes one finger type \StdSfb\% of consecutive letter pairs. Rearranged layouts
+reach \AltRest--\RolRest\% and under 0.7\%, and a transfer of the Bulgarian standard reaches
+\BdsRest\% and \BdsSfb\% with nothing to relearn for a typist who knows it. The cost model cannot
+choose among many nearly equivalent layouts, and typing times of English touch typists support
+its penalties but not its reward for same-hand rolls. On phones, exchanging two pairs of letters
+cuts the share of words that a slip to a neighbouring key makes ambiguous from \PtAospAmb\% to
+\PtFewAmb\%. Typing trials in Macedonian have not been run.}
+
+\medskip\noindent\textbf{Keywords:} keyboard layout; text entry; Macedonian; Bulgarian; Cyrillic;
+letter frequency; negative hypergeometric distribution; orthography; simulated annealing; standardisation
+
+\bigskip
+
+% ---------------------------------------------------------------------------------------
+% Introduction (no heading, as in Nature)
+% ---------------------------------------------------------------------------------------
+\noindent
+A keyboard layout decides how far the fingers travel and how often one finger must strike two keys
+in a row. For English this was studied by Dvorak and colleagues in the 1930s
+\parencite{dvorak1936}, and for Bulgarian even earlier. In October 1907 Teodor Galabov, head
+of the stenographic bureau of the National Assembly, had its stenographers carry out a
+quantitative study of the language, and on 30 December of that year a conference of Bulgarian
+typists adopted the arrangement of characters for typewriters that came out of it
+\parencite{stambolieva2007}. The arrangement rests on a statistical analysis of varied texts and
+later became the state standard BDS~5237 \parencite{zinoviev2009}. It has all the vowels on the
+left hand and the most frequent consonants on the right, so that the hands alternate.
+
+Macedonian has no such layout. The layout shipped with the X Keyboard Extension, and in closely
+similar form with Windows, places the letters in the pattern
+\mk{љ њ е р т ѕ у и о п ш ѓ} / \mk{а с д ф г х ј к л ч ќ ж} / \mk{з џ ц в б н м},
+that is, each letter sits where its Latin counterpart sits on a QWERTY-derived keyboard, and the
+five letters without a counterpart fill the punctuation keys on the right
+\parencite{xkeyboard-config,kbdmacst}. The arrangement is easy to learn for someone who already
+types in Latin script, but letter frequency played no part in it. We found no frequency-based
+layout for Macedonian; the one community project we located is a variant of the standard layout
+that adds the letters \mk{ѐ} and \mk{ѝ} \parencite{itmk2020}.
+
+Whether a better layout makes people type better is disputed. The Dvorak layout puts the English
+vowels on the left home row and the most frequent consonants on the right
+\parencite{dvorak1936}, but \textcite{liebowitz1990} argue that the early evidence in its favour
+was weak, \textcite{norman1982} concluded from experiments and a simulation of typing that the
+layout matters less for skilled typists than is commonly assumed, and \textcite{david1985} uses
+QWERTY as the textbook case of a standard that persists once it is established. We therefore treat
+layout metrics as indicators of effort, not as predictions of typing speed.
+\textcite{klein2026} goes further and argues from crowdsourced typing preferences that speed is
+a poor proxy for comfort. Later Latin layouts
+such as Colemak \parencite{colemak} and Workman \parencite{workman} put more weight on avoiding
+same-finger pairs and on comfortable same-hand sequences (rolls). For Cyrillic,
+\textcite{zinoviev2009} documents the Bulgarian standard of 1978 and its revision of 2006, which
+defined a new phonetic layout and was publicly disputed \parencite{stambolieva2007}, and an informal
+comparison for Russian rated the Diktor layout above the standard arrangement
+\parencite{dfyz2009}.
+
+Two things are needed to design a layout: statistics of the language and a way to search.
+\textcite{mileva2012} counted letters, pairs and triples in about 15\,000 pages of Macedonian text
+for use in cryptanalysis, but their study does not cover punctuation or conversational language
+and the counts are not distributed as data; a comparable count exists for Serbian Cyrillic
+\parencite{babic2024}. The Serbian Cyrillic layout is derived from QWERTY in the same way as the
+Macedonian one, and \textcite{bukvic2016} argued from the letter transitions of a Serbian novel,
+in an analysis he describes as illustrative, that it fits the language poorly and that a new
+standard is needed; he does not propose a layout. Letter frequencies of the Slavic languages have
+also been studied for their own sake. For Slovene, Russian, Ukrainian and Slovak the ranked
+frequencies follow one distribution, the negative hypergeometric \parencite{grzybek2009}, which
+also fits Irish and Manx \parencite{wilson2013}. The model cannot be taken for granted, however:
+\textcite{li2011} compared ten functions for English and Spanish and found that another one, the
+Cocho/Beta function, fits best, and \textcite{mitchell2019} compared twenty models for
+Lithuanian. Macedonian is one of eleven Slavic languages whose letter frequencies
+\textcite{koscova2016} compared on translations of one novel.
+
+Arranging letters on keys to minimise a cost that depends on pairs of
+letters is a quadratic assignment problem \parencite{koopmans1957,burkard1977}, usually attacked
+with heuristics such as simulated annealing \parencite{kirkpatrick1983,carpalx}, ant-colony
+optimisation \parencite{eggers2003}, genetic algorithms \parencite{onsorodi2020} or the
+weighted-metric analysers of the layout community
+\parencite{oxeylyzer}. Computational design has been used for touch-screen keyboards of
+low-resource languages \parencite{breiner2019} and inside the revision of the French national
+keyboard standard \parencite{feit2021}, and layouts for single languages continue to be proposed,
+recently for Turkish, with pair costs measured as tapping rates \parencite{iseri2015}, for Arabic
+single-pointer input \parencite{najjar2021} and for Hindi \parencite{tiwari2026}.
+
+The study grew out of the author's own typing. The author writes Bulgarian on BDS and Macedonian
+on the standard layout, and in daily use found BDS clearly faster and less tiring than the
+QWERTY-derived Macedonian layout. The obvious shortcut, typing Macedonian on BDS itself, does not
+work: BDS has no keys for \mk{ѓ}, \mk{ѕ}, \mk{ј}, \mk{љ}, \mk{њ}, \mk{ќ} and \mk{џ}, and text
+written with Bulgarian letters in their place is awkward for readers who do not know the Bulgarian
+alphabet. This impression of speed is anecdotal and was not measured, but it raised the
+questions of this paper: what the letter statistics of Macedonian are and how they differ from
+those of Bulgarian, for which BDS was designed; whether the weakness of the standard layout is
+visible in these statistics; and what a layout with the advantages of BDS and the letters of
+Macedonian would look like.
+
+% The maps stand directly before the paragraph that needs them. \needspace starts a new page
+% when little of the page is left, so that the figure and the paragraph share a page.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[height=0.412\textwidth]{figures/maps/bulgarian-dialect-atlas-yus.png}\hfill
+\includegraphics[height=0.412\textwidth]{figures/maps/macedonian-dialects.png}
+\caption{\textbf{The dialect area in maps from the two traditions.} Left: the vowel in the place of Old
+Church Slavonic \mk{ѫ} in words such as \mk{мъж} and \mk{зъб}, after the Bulgarian dialect atlas
+\parencite{bda2001}: 1~\mk{ъ}, 2~\mk{а}, 3~\mk{у}, 4--6~other vowels, 7--9~a vowel with a nasal
+consonant. Right: the dialect divisions of Macedonian, drawn, according to its author, after a
+map by Topolińska and Vidoeski of 1984. Names, borders and classifications are those of the
+maps and not ours. Both maps are reproduced unchanged from Wikimedia Commons under the licence
+CC~BY-SA~3.0 (left: Jingiby and later contributors, ``Bulgarian dialect map-yus''; right:
+Fut.Perf., ``Macedonian Slavic dialects'').}
+\label{fig:maps}
+\end{figure}
+
+\needspace{0.3\textheight}
+Letter frequencies depend on the spelling system as well as on the sounds, and this matters for
+the comparison with Bulgarian, the closest relative of Macedonian, with which it forms the
+eastern group of South Slavic \parencite{sussex2006}. The two orthographies were fixed at
+different times and on different principles. The first official Bulgarian orthography, of 1899,
+was etymological: it wrote \mk{ѣ} and \mk{ѫ} where they stood historically, and \mk{ъ} and
+\mk{ь} without sound value at the end of words \parencite{kamberova2017}. The reform of 1945
+removed these but kept \mk{ъ} as a vowel letter together with \mk{я}, \mk{ю}, \mk{щ} and
+\mk{ь} \parencite{scatton1993}. The Macedonian alphabet and orthography were codified in 1945
+on the principle of one letter for one phoneme, with \mk{ј}, \mk{љ}, \mk{њ} and \mk{џ} as in
+the Serbian alphabet and the letters \mk{ќ}, \mk{ѓ} and \mk{ѕ}
+\parencite{friedman1993conf,friedman1993}. The same sounds are therefore often written
+differently, as in Bulgarian \mk{я} and Macedonian \mk{ја}. The standards also continue
+different dialect developments. Bulgarian and Macedonian dialectology classify the dialects of
+the area differently, and \autoref{fig:maps} shows a map from each tradition
+\parencite{bda2001,vidoeski2005}. The Old Church Slavonic back nasal \mk{ѫ} gave \mk{ъ} in
+Bulgarian and \mk{а} in Macedonian (\autoref{fig:maps}, left), and the vowel \mk{ѣ} gave \mk{я} or \mk{е} in Bulgarian
+and \mk{е} in Macedonian. Where Old Church Slavonic has \mk{шт} and \mk{жд}, written
+\glagshta\ and \glagzhd\ in Glagolitic and \mk{шт} or \mk{щ} and \mk{жд} in Cyrillic, as in
+\mk{свѣща} `candle' and \mk{межда} `boundary', Bulgarian has \mk{щ} and \mk{жд} (\mk{свещ}, \mk{межда}) and
+Macedonian \mk{ќ} and \mk{ѓ} (\mk{свеќа}, \mk{меѓа})
+\parencite{sussex2006,scatton1993,friedman1993,everson2003}. A difference in letter statistics between the
+two languages can thus come from spelling or from sound, and the two have to be separated.
+
+Here we measure the letter statistics of Macedonian in two openly licensed corpora and compare
+its ranked letter frequencies with those of Bulgarian, Serbian, Russian, Ukrainian and Slovene,
+separating what spelling contributes to the difference from Bulgarian from what the sounds
+contribute. We then evaluate the standard layout against these statistics and derive candidate
+layouts of two kinds: layouts optimised from
+scratch under two design philosophies, and layouts that start from the Bulgarian standard, for
+typists who already know it. We relate the gain of each to the number of letters a typist must
+relearn, test how far the conclusions depend on the corpus and on the choices in the cost model,
+check the model against layouts of English and Bulgarian whose reputation is known, and compare
+its terms with the typing times of English typists in a public dataset. For phones, where the
+finger-based model does not apply, we evaluate the layout of the Android keyboard with the
+criteria used for touch screens. The work
+is intended as groundwork for an openly published layout that could later be put forward for
+standardisation, so we report what the model does not show as carefully as what it does.
+
+% ---------------------------------------------------------------------------------------
+\section*{Results}
+
+The results come in four parts: the letter statistics of Macedonian and their comparison with
+other Slavic languages, the desktop layouts, tests of the model behind these layouts, and phones.
+
+\subsection*{Letter statistics differ between genres}
+
+We counted letters, pairs and triples in two sources (Methods): a sample of the CLASSLA-web.mk web
+corpus \parencite{classlaweb,ljubesic2024} with \WebTokens~million tokens, and the Macedonian part
+of OpenSubtitles \parencite{lison2016,tiedemann2012} with \SubsTokens~million tokens
+(\EDT{tab:corpora}). All results below use an equal blend of the two unless stated otherwise. A
+third source, the text of the Macedonian Wikipedia (\WikiTokens~million tokens), took no part in
+the design of the layouts and is used only to test them.
+
+On the blend, the eight most frequent letters account for \TopEight\% of all letters and the
+twelve most frequent for \TopTwelve\%; the five rarest together account for \RarestFive\%
+(Fig.~\ref{fig:letters}a, \EDT{tab:letters}). The web figures agree closely with
+\textcite{mileva2012}, whose values for \mk{а} and \mk{о} are 13.29\% and 10.68\%. The two genres
+are not interchangeable: subtitles contain more \mk{е}, \mk{м} and \mk{ш} and less \mk{и} and
+\mk{н}, and the largest difference, for \mk{\MaxLetterDiffLetter}, is \MaxLetterDiff\ percentage
+points. Letter by letter, the three languages agree on the frequent letters: in Wikipedia articles the
+five most frequent are \mk{\WikiMkTopFive} in Macedonian, \mk{\WikiBgTopFive} in Bulgarian and
+\mk{\WikiSrTopFive} in Serbian (Fig.~\ref{fig:letters}b). The largest difference from Bulgarian is in \mk{\LangFarBg}
+(\LangFarBgMk\% against \LangFarBgOther\%) and the largest difference from Serbian in
+\mk{\LangFarSr} (\LangFarSrMk\% against \LangFarSrOther\%), the letter of the definite
+article, which Serbian lacks. The sound that Macedonian and Serbian write \mk{ј} and
+Bulgarian \mk{й} shows what spelling alone does: the letter makes up \LangJMk\%, \LangJSr\%
+and \LangJBg\% of the text, because Bulgarian writes the sound together with a following vowel
+as \mk{я} or \mk{ю}. Macedonian \mk{ќ} and \mk{ѓ} together make up
+\LangKjMk\% of the text, and the Serbian \mk{ћ} and \mk{ђ} that correspond to them \LangKjSr\%. At the rare end the five rarest letters make up
+\WikiMkLastFiveShare\% of the Macedonian text against \WikiBgLastFiveShare\% and
+\WikiSrLastFiveShare\%. Within the web corpus the ten genre labels differ much less from one another (the share of
+\mk{а} ranges from 13.0\% to 14.1\%). The most frequent pairs and triples within words are listed
+in \EDT{tab:ngrams} and the frequency of selected punctuation in \EDT{tab:punct}.
+
+The pairs of letters have a simple structure that matters for the keyboard. Inside words,
+\VcMkMixed\% of pairs join a vowel and a consonant, where independent places would give
+\VcMkIndep\%, and two vowels in a row make up only \VcMkVV\% (\EDT{tab:vc}). Bulgarian has the
+same structure (\VcBgMixed\%) and English a weaker one (\VcEnMixed\%).
+
+\begin{figure}[!htbp]
+\centering
+\newcommand{\LettersFigWidth}{\textwidth}
+\input{letters-figure}
+\caption{\textbf{Letter frequencies of Macedonian, Bulgarian and Serbian.} \textbf{a}, Macedonian
+in web text and in film subtitles, ordered by the share in the equal blend. \textbf{b}, The three
+languages letter by letter in Wikipedia articles of at least 10\,000 letters: the Macedonian
+letters in the order of their share, followed by the letters that only Bulgarian has. Bulgarian \mk{й} stands at the place of \mk{ј}, which writes the same sound, and Serbian
+\mk{ћ} and \mk{ђ} stand at the places of \mk{ќ} and \mk{ѓ}, to which they correspond in related
+words. The lines in \textbf{b} only guide the eye from one letter to the next,
+and a language has no point for a letter that its alphabet lacks.}
+\label{fig:letters}
+\end{figure}
+
+\subsection*{Macedonian has the highest $K$ of six Slavic languages}
+
+Ranked from the most to the least frequent, the letters follow the negative hypergeometric
+distribution, which has been put forward as a common model of letter frequencies in the Slavic
+languages \parencite{grzybek2009}. Fitted to our counts, it gives a discrepancy
+coefficient $C=\chi^2/N$ of \NhgWebC\ for web text, \NhgSubsC\ for subtitles and \NhgWikiC\ for
+Wikipedia text (\EDT{tab:letterdist}); values below 0.02 are read as a good fit and values below
+0.01 as a very good one \parencite{grzybek2009}. The parameter $M$ (\NhgSubsM\ to \NhgWikiM) lies
+in the range reported for Slovene, Russian, Ukrainian and Slovak (0.81 to 0.85). The parameter
+$K$ (\NhgSubsK\ to \NhgWikiK) is higher than the means reported for Russian (3.14) and Ukrainian
+(2.96), whose alphabets are of similar size, and closer to that of Slovak (4.07); the same
+procedure gives \NhgBuK\ for Bulgarian subtitles. We found no earlier fit of the model to Macedonian. The entropy of the letter
+distribution is \NhgWebH\ to \NhgSubsH\ bits, lower than the \NhgBuH\ bits that the same
+procedure gives for Bulgarian, whose 30 letters are more evenly used. In this respect Macedonian
+behaves like its relatives, and conversational text departs from the model more than edited
+text does.
+
+Two checks support this reading. First, five rival distributions were fitted to the same counts
+(\EDT{tab:models}). For Macedonian none comes close: the geometric distribution reaches
+$C=\ModGeoWebC$ on web and Wikipedia text, about three times the value of the negative hypergeometric,
+the Zipf--Mandelbrot and Good distributions stay close to the geometric, and the zeta
+distribution does not fit at all. For Bulgarian the parameter-free Whitworth distribution is
+slightly ahead. Second, the models were fitted to single texts, namely all Wikipedia articles of
+at least 10\,000 letters in Macedonian, Bulgarian and Slovene and in part of the Russian, Serbian
+and Ukrainian Wikipedias (\EDT{tab:texts}). In \SingleMkTexts\ Macedonian articles the negative
+hypergeometric distribution fits well ($C<0.02$) in \SingleMkGood\% and is the best of the six in
+\SingleMkBest\%. For the three languages with published values our procedure comes close to
+them: $K=\SingleSlK$ for Slovene, \SingleRuK\ for Russian and \SingleUkK\ for Ukrainian, against
+2.96, 3.14 and 2.96 \parencite{grzybek2009}. The Macedonian mean of \SingleMkK\ (standard
+deviation \SingleMkKsd) is therefore a property of the language and does not come from pooling.
+Nine tenths of the Macedonian texts lie between \SingleMkKlow\ and \SingleMkKhigh, and nine
+tenths of the texts in Bulgarian, its closest relative, between \SingleBgKlow\ and
+\SingleBgKhigh\ (\autoref{fig:ktail}). The difference is large against the spread between texts. The Macedonian mean
+lies \KdBg\ pooled standard deviations above the Bulgarian mean and
+\KdOtherLow--\KdOtherHigh\ above the other four, and \KAboveBg\% of the Macedonian texts have
+a higher $K$ than 95\% of the Bulgarian texts. With this many texts the means themselves are
+known closely (95\% interval at most $\pm\KCiMaxHalf$). The value does not depend on text length (Spearman
+correlation \SingleMkRho), and the size of the alphabet does not explain it, because Russian
+and Ukrainian have more letters and lower values. \textcite{wilson2013} likewise found no higher
+$K$ in the language with the larger inventory when he compared Irish and Manx. In Russian and
+Bulgarian the model is also the best of the six in only \SingleRuBest\% and \SingleBgBest\% of
+texts, against \SingleSrBest\% in Serbian and \SingleUkBest\% in Ukrainian. The high value is
+not a property of encyclopedic text. In web texts of at least 10\,000 letters the mean $K$ is
+\SingleMkWebK\ for Macedonian, \SingleBgWebK\ for Bulgarian and \SingleSrWebK\ for Serbian
+(\SingleMkWebTexts, \SingleBgWebTexts\ and \SingleSrWebTexts\ texts), against \SingleMkK,
+\SingleBgK\ and \SingleSrK\ in the Wikipedia articles. The three languages keep their order
+and nearly their distances in the second kind of text, and the distribution is the best of the
+six in \SingleMkWebBest\% of the Macedonian web texts.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/k-tail.png}
+\caption{\textbf{$K$ falls with the share of the rarest letters.} Parameter $K$ of the negative hypergeometric distribution against the share of the five
+rarest letters in \KtTexts\ Wikipedia articles of six languages. Each point is one text, the
+circles mark the language means, each ellipse holds about nine tenths of the texts of a language,
+and the number of letters of each alphabet is given in brackets.}
+\label{fig:ktail}
+\end{figure}
+
+The rare letters account for most of the difference (\EDT{tab:trunc}). Letters beyond the 25th
+rank make up \TruncMkTailTwentyFive\% of a Macedonian text, against
+\TruncOtherTailLow--\TruncOtherTailHigh\% in the other Cyrillic languages. When every text is cut
+to its 25 most frequent letters and refitted, the Macedonian mean falls to \TruncMkKTwentyFive,
+close to the \TruncSlKTwentyFive\ of Slovene, which has 25 letters. With 20 letters it is
+\TruncMkKTwenty, the same as for Bulgarian, and the other languages lie between
+\TruncOtherTwentyLow\ and \TruncSlKTwenty. The high $K$ of Macedonian thus comes mostly from a
+handful of letters that are almost never used: the five rarest together make up
+\RespMkRareTwo\% of an average article.
+
+The same relation holds text by text (\autoref{fig:ktail}). Over all \KtTexts\ texts of the six
+languages, $K$ falls with the logarithm of the share $s$ of the five rarest letters,
+$K=\KtIntercept-\KtSlope\ln s$ with $R^2=\KtRsq$, where the number of letters of the alphabet
+alone gives $R^2=\KtRsqLetters$. Inside each language the correlation of $K$ with $\ln s$ lies
+between $-\KtWithinHigh$ and $-\KtWithinLow$. The result does not hang on the choice of five
+letters: the rarest sixth of each alphabet gives $R^2=\KtRsqSixth$, and the three rarest
+letters give \KtRsqThree\ (without \KtThreeMissing\ texts in which none of the three occurs).
+It is a relation with the rarest letters only. The share of all letters beyond the 20th rank
+gives $R^2=\KtRsqBeyond$. A dependence is expected, since $K$ governs how
+fast the probabilities fall at the high ranks. What the figure adds is that the languages are
+ordered by their rarest letters and not by the size of their alphabets, and that Macedonian
+lies at the end of the common line and not apart from it.
+
+\subsection*{Spelling accounts for half of the difference from Bulgarian}
+
+The comparison with Bulgarian, the closest relative of Macedonian, shows how much of the
+difference is a matter of spelling (\EDT{tab:respell}). The two alphabets share \SharedLetters\
+letters, whose shares in the two languages correlate at $r=\SharedR$, and fitted to these letters
+alone the texts give nearly the same $K$ (\SharedMkK\ and \SharedBgK). The other letters differ.
+The seven that only Macedonian has make up \SharedMkOwn\% of a text, and without \mk{ј} only
+\SharedMkOwnRest\%, while the six that only Bulgarian has make up \SharedBgOwn\%. As a
+scenario, the letter counts of every Macedonian text were converted to a spelling by Bulgarian
+conventions. Writing the four rare letters \mk{ѕ}, \mk{џ}, \mk{њ} and \mk{љ} with letters that
+both alphabets have lowers the mean $K$ from \RespMkK\ to \RespMergedK. The full conversion,
+which also brings in the Bulgarian letters \mk{й}, \mk{щ}, \mk{ь}, \mk{ю} and \mk{я}, gives
+$K=\RespBgK$ with \RespBgLetters\ letters, where the Bulgarian texts give \RespBgSameK\ on the
+same letters and \RespBgFullK\ on all 30. Writing syllabic \mk{р} as \mk{ър} adds the last
+letter and changes little (\RespBgRK). Spelling thus accounts for about half of the difference in
+$K$ between the two languages. In \autoref{fig:krespell} the respelled texts move along the common line
+into the range of the Bulgarian texts, and their mean stays at its upper edge. The rest lies in the languages themselves: the respelled
+Macedonian texts use \mk{я}, \mk{ъ} and \mk{щ} less than the Bulgarian texts do
+(\RespShareMkYa\%, \RespShareMkEr\% and \RespShareMkShta\% against \RespShareBgYa\%,
+\RespShareBgEr\% and \RespShareBgShta\%), so that their rarest letters remain rarer. The quality
+of fit moves the same way. The share of texts in which the negative hypergeometric distribution
+is the best of the six falls from \RespMkBest\% to \RespBgBest\% and, with \mk{ър}, to
+\RespBgRBest\%, against \RespBgFullBest\% for Bulgarian.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/k-respelled.png}
+\caption{\textbf{Macedonian respelled by Bulgarian conventions.} Parameter $K$ against the share of the five rarest letters in the Wikipedia articles
+of Macedonian and Bulgarian, and in the Macedonian articles after two steps of respelling
+(dashed outlines, hollow marks): the four rare letters \mk{ѕ}, \mk{џ}, \mk{њ} and \mk{љ}
+written with letters that both alphabets have (1), and the full Bulgarian spelling (2). Each
+outline holds about nine tenths of the texts, the number of letters is given in brackets, and
+the line is that of \autoref{fig:ktail}.}
+\label{fig:krespell}
+\end{figure}
+
+The remainder follows the sound correspondences between the two languages
+(\EDT{tab:cognates}). A Macedonian counterpart was found for \CogErMatched\%,
+\CogYaMatched\% and \CogShtaMatched\% of the tokens of \mk{ъ}, \mk{я} and \mk{щ} in Bulgarian
+subtitles. Bulgarian \mk{ъ} has no single counterpart. In \CogErA\% of the matched cases
+Macedonian has \mk{а}, the reflex of the old back nasal \mk{ѫ}, and in \CogErU\% it has
+\mk{у}, in the verb \mk{сум} and in words such as \mk{куќа} and \mk{суд}. In \CogErO\% it has
+\mk{о}, which includes the definite article \mk{-от} for \mk{-ът}, and in \CogErNone\% it has
+nothing, because Macedonian writes syllabic \mk{р} without a vowel. The reflexes of \mk{ѫ}
+form one of the main isoglosses of the dialect area, with \mk{ъ} in the east and \mk{а} in the
+western and central dialects on which standard Macedonian rests
+\parencite[\autoref{fig:maps};][]{bda2001,vidoeski2005,friedman1993}. For \mk{я}, only \CogYaJa\% of the matched cases are a
+matter of spelling, with \mk{ја} in Macedonian. In \CogYaE\% Macedonian has \mk{е}, the
+reflex of \mk{ѣ}, which is \mk{я} in Bulgarian under stress before a hard consonant
+\parencite{scatton1993}, and the rest are verb endings and forms of the definite article. For \mk{щ}, \CogShtaSht\% are
+\mk{шт} and \CogShtaKj\% are \mk{ќ}. What Bulgarian writes with \mk{ъ}, \mk{я} and \mk{щ}
+is thus spread in Macedonian over \mk{а}, \mk{о}, \mk{у} and \mk{е}, which are frequent
+letters in any case, and over the rare letter \mk{ќ}. A respelling can restore the part that
+is spelling, and the rest keeps the rarest Macedonian letters rare and $K$ high.
+
+Serbian gives the opposite picture. Its alphabet is nearly that of Macedonian, with
+\SharedSerbLetters\ shared letters, so that there is almost nothing to respell, but the texts
+differ on the shared letters themselves: fitted to these alone they give $K=\SharedSerbMkK$ for
+Macedonian and \SharedSerbSrK\ for Serbian. The letter \mk{љ} makes up \SharedSerbMkLj\% of a
+Macedonian and \SharedSerbSrLj\% of a Serbian text, and \mk{х} \SharedSerbMkH\% against
+\SharedSerbSrH\%. A similar alphabet therefore does not bring similar letter statistics, and
+the distance to Serbian is one of sounds and words, where half of the distance to Bulgarian is
+one of spelling.
+
+% the figures of the letter statistics are placed before the layouts begin
+\FloatBarrier
+\subsection*{The standard layout uses the keyboard poorly}
+
+Of the eight resting keys of the standard layout, only \mk{а} holds a letter with a share above
+five per cent, and two hold \mk{ф} and \mk{ч}, each below one per cent
+(Fig.~\ref{fig:kbd}a). Four of the six most frequent letters, \mk{о}, \mk{е}, \mk{и} and \mk{т},
+are on the top row. As a result \StdRest\% of letters are typed on the resting keys and \StdHome\%
+on the home row (Table~\ref{tab:metrics}). The more serious weakness is the number of same-finger
+pairs, \StdSfb\%: frequent pairs such as \mk{за}, \mk{де} and \mk{ед} are stacked in one column
+(\EDT{tab:worst}).
+
+\begin{figure}[!htbp]
+\centering
+\textbf{a}\quad Standard layout\\[2pt]
+\keyboard{std}\\[8pt]
+\textbf{b}\quad Optimised, rewarding hand alternation\\[2pt]
+\keyboard{alt}\\[8pt]
+\textbf{c}\quad Optimised, rewarding same-hand rolls\\[2pt]
+\keyboard{rol}\\[8pt]
+\textbf{d}\quad BDS-based: shared letters on their BDS keys\\[2pt]
+\keyboard{bds}\\[8pt]
+\textbf{e}\quad BDS-adjusted: \BdxMoved\ shared letters moved\\[2pt]
+\keyboard{bdx}
+\caption{\textbf{The standard Macedonian layout and four candidates.} The small figure on each key
+is the letter's share (\%, blend). Colours mark the finger (red, little; orange, ring; green,
+middle; blue, index), and the stronger the colour, the larger the share of the letter; a heavy
+outline marks the eight resting keys; grey keys hold punctuation in
+that layout. The rightmost key of the top row is the backslash key, which on ISO keyboards sits
+one row lower.}
+\label{fig:kbd}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Metrics of the five layouts on the blended statistics.} Values are percentages
+unless noted. Letter metrics are shares of letters, pair metrics shares of within-word pairs, and
+redirects a share of within-word triples.}
+\label{tab:metrics}
+\begin{tabular}{lrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{BDS family} & \multicolumn{2}{c}{Standard-key family}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Metric & Standard & Based & Adjusted & Alternation & Rolls\\
+\midrule
+\tabinput{generated/metrics}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Rearranging the letters removes most same-finger pairs}
+
+We searched for layouts that permute the 31 letters over the 31 keys they occupy today, leaving
+digits and punctuation in place, under two cost functions: one rewards hand alternation, as BDS
+and Dvorak do, and the other rewards same-hand rolls (Methods). Both candidates roughly double the
+share of letters on the resting keys, from \StdRest\% to \AltRest\% and \RolRest\%, and cut
+same-finger pairs from \StdSfb\% to \AltSfb\% and \RolSfb\%, a reduction by a factor of about
+\SfbFactorAlt\ and \SfbFactorRol\ (Table~\ref{tab:metrics}). Scissors almost disappear, and the
+mean key effort of the model falls by \AltEffortDrop\% and \RolEffortDrop\%. The number of letters
+that stay on the key they have in the standard layout is \AltKept\ for the alternation candidate
+and \RolKept\ for the rolls candidate, so either must be learned from the beginning.
+
+The alternation candidate (Fig.~\ref{fig:kbd}b) places all five vowels on the right hand, with
+\mk{а}, \mk{о} and \mk{и} on resting keys and \mk{е} and \mk{у} directly above, and puts the
+frequent consonants \mk{р}, \mk{т}, \mk{н} and \mk{в} on the left home row. This is the
+arrangement familiar from BDS and Dvorak. The cost function rewards alternation but does not say
+which letters belong on which hand; the split into vowels and consonants follows from the
+pair structure of the language: with the vowels on one hand, \VcAltCaptured\% of the pairs that
+join a vowel and a consonant are typed by alternating hands, and they supply \VcAltAltMixed\ of
+the \AltAlter\ percentage points of hand alternation. Hand alternation rises from \StdAlter\% to \AltAlter\% of pairs and redirects fall to
+\AltRedir\%. Its weak point is the right middle finger, which types both \mk{о} and \mk{е} and
+carries \AltLoadRM\% of all letters against a target of \TargetMiddle\% (\EDT{tab:fingers}); the
+pair \mk{ое} is also its most frequent same-finger pair (\EDT{tab:worst}).
+
+The rolls candidate (Fig.~\ref{fig:kbd}c) splits the vowels, with \mk{а} and \mk{и} on the left
+middle finger and \mk{о}, \mk{е} and \mk{у} on the right middle and ring fingers, so that frequent
+pairs such as \mk{на}, \mk{та} and \mk{ат} are typed by neighbouring fingers of one hand.
+Same-hand rolls rise from \StdRoll\% to \RolRoll\% of pairs while alternation stays near the level
+of the standard layout (\RolAlter\%). The price is that redirects, at \RolRedir\%, are no lower
+than in the standard layout (\StdRedir\%), and the left middle finger carries \RolLoadLM\% of all
+letters. Both candidates give the left little finger the same three letters: \mk{р} on the home
+row, with \mk{ј} and \mk{л} above and below it in opposite order.
+
+\subsection*{The Bulgarian standard transfers well}
+
+Bulgarian and Macedonian share 24 letters. The BDS-based layout (Fig.~\ref{fig:kbd}d) keeps each
+of them on its BDS key, so a typist who knows BDS has nothing to relearn for them. The
+Macedonian-only letters go where a typist of BDS would look for them: \mk{ќ} on the key of \mk{щ}
+(\mk{ще} and \mk{ќе}, \mk{нощ} and \mk{ноќ}), \mk{ј} on the key of \mk{й}, and \mk{њ} and \mk{љ}
+on the neighbouring keys of \mk{ь} and \mk{я} (Methods). Because
+BDS was itself designed from the letter frequencies of a closely related language, this layout is
+much better than the standard Macedonian one without any optimisation: \BdsRest\% of letters fall
+on the resting keys, same-finger pairs drop to \BdsSfb\%, and hand alternation reaches \BdsAlter\%
+(Table~\ref{tab:metrics}).
+
+It is nevertheless clearly behind the optimised candidates, for two reasons. First, the two
+left-hand resting keys that BDS assigns to \mk{ь} and \mk{я} now hold the rare \mk{њ} and
+\mk{љ}, so the left little and ring fingers type only \BdsLoadLP\% and \BdsLoadLR\% of letters
+while the left middle and index fingers type \BdsLoadLM\% and \BdsLoadLI\% (\EDT{tab:fingers}).
+Second, \mk{и} sits directly above \mk{о} and \mk{е} above \mk{а}, and the pairs \mk{ио} and
+\mk{ои} alone account for half a per cent of all pairs (\EDT{tab:worst}). Placing the
+Macedonian-only letters by correspondence and not by cost adds little to this: the layout costs
+\BdsLogicExtra\% more than the cheapest order of the same letters on the same keys.
+
+\subsection*{A few moved letters capture most of the gain}
+
+A new layout must be learned, and the cost of learning grows with the number of letters that
+change key. Starting from a layout the typist already knows, the anchor, we searched for the best
+layout in which at most $k$ letters have left their anchor key (Methods). Three points stand out
+(Fig.~\ref{fig:frontier}, \EDT{tab:frontier}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=6cm, xlabel={Letters moved from the anchor layout ($k$)},
+  ylabel={Cost}, xmin=0, xmax=31, ymin=1.5, ymajorgrids, grid style={black!12},
+  legend style={at={(0.98,0.95)},anchor=north east,draw=none}]
+\addplot[const plot, thick, blue!70] table[x=k,y=std]{generated/frontier.dat};
+\addplot[const plot, thick, orange!85!black] table[x=k,y=bds]{generated/frontier.dat};
+\legend{Anchor: standard layout, Anchor: BDS-based layout}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Gain against the number of relearned letters.} Cost, under the alternation cost
+function, of the best layout found when at most $k$ letters leave their key in the anchor layout.
+From BDS at most 24 letters are counted, because a BDS typist has no habit for the seven
+Macedonian-only letters.}
+\label{fig:frontier}
+\end{figure}
+
+First, from BDS a few moves go a long way. Moving \FrBdsHalfMoved\ shared letters closes half of
+the cost gap between the layout with no shared letter moved and the best layout found on the same
+keys, and moving
+\FrBdsMoved\ closes \FrBdsClosed\%. We call the latter the BDS-adjusted layout
+(Fig.~\ref{fig:kbd}e). The letters that move are \BdxMovedLetters: the vowels \mk{и} and \mk{о} go
+to the two under-used resting keys of the left hand, \mk{с} takes the resting key that \mk{о}
+leaves, \mk{з} takes the key that \mk{и} leaves, and \mk{т} and \mk{в} change places; the
+Macedonian-only letters are rearranged as well. Its resting-key share is \BdxRest\% and its
+same-finger pairs \BdxSfb\%, close to the optimised candidates.
+
+Second, counting letters understates the change. The \BdxMoved\ moved letters are frequent;
+together they make up \BdxMovedShare\% of all letters typed.
+
+Third, from the standard layout the gain comes later. Moving \FrStdHalfMoved\ letters closes half
+of the gap, mainly by removing same-finger pairs, which fall below 2\%. But \FrStdMoved\ letters
+must move to close \FrStdClosed\% of the gap, and the resting-key share stays under 50\% until
+more than twelve letters have moved. The best layouts found on the two sets of keys cost almost
+the same (\FrBdsBestCost\ on the BDS keys, \FrStdBestCost\ on the standard keys), so neither set
+of keys is better in itself.
+
+\subsection*{The findings hold across genres and model choices}
+
+The candidates were derived from the blend. Scored on each source separately
+(\EDT{tab:robust}), every candidate beats the standard layout on resting-key share, same-finger
+pairs and mean key effort on both sources, and the BDS-based layout sits between the standard
+layout and the other three. The order among the BDS-adjusted, alternation and rolls layouts is
+less stable: the alternation candidate has the lowest effort on web text, while on subtitles it
+and the rolls candidate are level, and it loses between four and five percentage points of
+resting-key share on subtitles. Sampling error plays no part in these differences. When the
+texts are resampled 2\,000 times, the 95\% intervals extend at most $\pm\CiMaxHalf$ percentage
+points around every share reported here, on the blend and on each source
+(\texttt{results/layout-ci.tsv}), while the sources differ from each other by up to several
+points. The uncertainty of the measures lies in the choice of texts and of the model.
+
+A stricter test uses text that took no part in the design. On the Wikipedia source the standard
+layout has \StdWikiRest\% of letters on the resting keys and \StdWikiSfb\% same-finger pairs; the
+BDS-based layout has \BdsWikiRest\% and \BdsWikiSfb\%, the BDS-adjusted layout \BdxWikiRest\%
+and \BdxWikiSfb\%, the alternation candidate \AltWikiRest\% and \AltWikiSfb\%, and the rolls
+candidate \RolWikiRest\% and \RolWikiSfb\% (\EDT{tab:robust}). The candidates thus keep their
+advantage on unseen text. Encyclopaedic text resembles the web source more than the subtitles (no
+letter share differs from the web source by more than \WikiWebMaxDiff\ percentage points), so
+this is a test against over-fitting to the two samples, not a test on a new kind of language.
+
+The weights, the finger capacities and the effort of the four rightmost keys were chosen, not
+measured. To see how much depends on them we changed one choice at a time, halving and doubling
+each weight and varying the capacities and the extrapolated efforts, and repeated the search for
+each of the \SensAltVariants\ variants of each style (Methods, \EDT{tab:sensitivity}). The
+quality of the result is insensitive to these choices. The re-optimised layouts keep
+\SensAltRestMin--\SensAltRestMax\% of letters on the resting keys in the alternation style and
+\SensRolRestMin--\SensRolRestMax\% in the rolls style, with \SensAltSfbMin--\SensAltSfbMax\% and
+\SensRolSfbMin--\SensRolSfbMax\% same-finger pairs, and the layouts we report give up at most
+\SensAltRegretMax\% and \SensRolRegretMax\% of the possible improvement over the standard layout
+when they are judged by a changed model. The arrangement of letters, in contrast, is sensitive.
+The search returned the reported layout unchanged for \SensAltUnchanged\ and \SensRolUnchanged\
+of the variants, but otherwise the re-optimised layout differs from it in up to \SensAltMovedMax\
+letters for the alternation style and \SensRolMovedMax\ for the rolls style (medians
+\SensAltMovedMedian\ and \SensRolMovedMedian). Many arrangements are therefore nearly equivalent
+under the model, and it cannot say which of them is best. One weakness persists: doubling the
+weight on finger load leaves the busiest finger of the alternation layout at \SensAltLoadTwoMax\%
+of all letters.
+
+The search itself is heuristic. For the alternation style, \SearchAltSame\ of the
+\SearchRestarts\ restarts ended on the layout reported here and \SearchAltWithin\ ended within
+0.005 of its cost; for the rolls style, \SearchRolSame\ restarts ended on the reported layout and
+\SearchRolWithin\ within 0.005 of its cost. The anchored search started from the standard layout
+reached a cost marginally below that of the alternation candidate (by less than 0.01). The
+reported layouts are therefore close to, but not proven to be at, the best attainable under their
+cost functions.
+
+\subsection*{The model reproduces known rankings}
+
+The metrics are easier to judge next to layouts whose reputation is known. Table~\ref{tab:reference}
+applies the same key model, unchanged, to three English layouts and to BDS for Bulgarian, using
+subtitle text for every language (Methods). For English the model gives QWERTY \RefQwertyRest\% of
+letters on the resting keys and \RefQwertySfb\% same-finger pairs, against \RefDvorakRest\% and
+\RefDvorakSfb\% for Dvorak and \RefColemakRest\% and \RefColemakSfb\% for Colemak. It also
+recovers their characters: Dvorak has the highest hand alternation of the three
+(\RefDvorakAlter\%) and Colemak the most same-hand rolls (\RefColemakRoll\%). This agrees with the
+stated aims of their designers \parencite{dvorak1936,colemak}, which supports reading the
+Macedonian figures in the same way.
+
+Three comparisons follow. The standard Macedonian layout has more same-finger pairs than QWERTY
+has for English (\StdSubsSfb\% against \RefQwertySfb\%), although it places more letters on the
+resting keys. The BDS-based layout does about as well for Macedonian as BDS does for Bulgarian
+(\BdsSubsRest\% against \RefBdsRest\% on the resting keys, \BdsSubsSfb\% against \RefBdsSfb\%
+same-finger pairs, \BdsSubsAlter\% against \RefBdsAlter\% alternation), so little is lost in the
+transfer; the gap to the optimised candidates is a property of BDS, not of its adaptation. And the
+optimised Macedonian candidates are in the range that Dvorak and Colemak reach for English on the
+resting keys, with fewer same-finger pairs.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{The same key model applied to well-known layouts of English and Bulgarian.} All
+rows are computed on film subtitles of the respective language. Values are percentages; effort is
+in model units.}
+\label{tab:reference}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Language & Layout & Resting & Home & Same-finger & Alternation & Rolls & Redirects & Effort\\
+\midrule
+\tabinput{generated/reference}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Typing times support the penalties but not the reward for rolls}
+
+The terms of the cost model are judgements about which movements are hard. There are no typing
+data for Macedonian, but the terms describe the geometry of the keyboard, not the language, so
+they can be compared with how people type another language on the same keys. We used the public
+dataset of \textcite{dhakal2018}, in which volunteers transcribed English sentences in an online
+test, and measured the interval between consecutive key presses for every pair of letters,
+divided by the typist's own mean interval (Methods). Among the \KsTouchPeople\ participants who
+typed on QWERTY and reported using nine or ten fingers (\KsTouchPairs~million letter pairs, mean
+interval \KsTouchIki~ms), a pair typed by alternating hands takes \KsTouchAlt\ of the typist's
+mean interval, a pair typed by two fingers of one hand between \KsTouchSameHand\ and
+\KsTouchRollOut, and a pair of different keys struck by the same finger \KsTouchSfb, which is
+\KsTouchSfbExtra\% longer than an alternating pair (\EDT{tab:keystrokes}). The \KsOtherPeople\
+participants who reported fewer fingers show a smaller same-finger penalty (\KsOtherSfbExtra\%),
+as expected of typists who do not follow the finger assignment that the model assumes.
+
+Frequent pairs are also well-practised pairs, so these means mix geometry with practice. We
+therefore regressed the mean relative interval of each letter pair on the terms of the cost
+function and on the logarithm of the pair's frequency in English (\EDT{tab:keystrokes};
+$R^2=\KsRsq$ over \KsFitPairs\ pairs). With frequency held constant, three terms have the sign
+the model assumes and are clearly different from zero: the same-finger term (\KsBTSfb), hand
+alternation (\KsBTAlt) and the effort of the key (\KsBTEffort\ per unit of effort). The scissor
+term has the assumed sign but cannot be distinguished from zero. The roll terms have the opposite
+sign to the one assumed: inward and outward rolls are not faster than other pairs typed by two
+fingers of one hand (\KsBTRollIn\ and \KsBTRollOut, neither distinguishable from zero). The
+reward for rolls, on which the rolls candidate is built, therefore finds no support in these
+data, while the terms common to both styles do.
+
+The fitted geometric terms can be used as a model of time for any layout. For English they
+predict a mean interval \KsDvorakChange\% shorter on Dvorak and \KsColemakChange\% shorter on
+Colemak than on QWERTY. For Macedonian they predict, relative to the standard layout, intervals
+\KsBdsChange\% shorter on the BDS-based layout, \KsBdxChange\% on the BDS-adjusted layout,
+\KsAltChange\% on the alternation candidate and \KsRolChange\% on the rolls candidate; a layout
+optimised for this time model alone reaches \KsBestChange\%. Measured against that optimum, the
+alternation candidate falls short of the attainable improvement by \KsAltRegret\%, the
+BDS-adjusted layout by \KsBdxRegret\%, the BDS-based layout by \KsBdsRegret\% and the rolls
+candidate by \KsRolRegret\%. These percentages are extrapolations, not forecasts of typing speed.
+They come from typists who learned QWERTY and no other layout, from short sentences in an online
+test, and from a linear model that leaves about a third of the variance between pairs
+unexplained. What they show is narrower: the order of the layouts, with the standard layout last,
+the BDS-based layout in between and the alternation and BDS-adjusted layouts first, does not
+depend on the weights we chose, and the case for the rolls style is weaker than the case for
+alternation.
+
+\subsection*{On phones the gain lies in telling neighbouring keys apart}
+
+% the figure fills a page; defined here, it takes the page after the one on which the section begins
+\begin{figure}[!htbp]
+\centering
+\input{phones-figure}
+\caption{\textbf{Phone layouts.} The layouts of Extended Data Table~\ref{tab:phonethumbs}, with
+the share of word tokens that a slip to a neighbouring key makes ambiguous: \textbf{a}, the
+Android layout; \textbf{b}--\textbf{d}, balanced layouts with a limit on the letters moved;
+\textbf{e}, the balanced layout without a limit; \textbf{f}, the layout that is fastest for two
+thumbs; \textbf{g}--\textbf{j}, the desktop candidates carried over to the phone, the alternation
+and rolls candidates with the two last letters of the top row moved to the end of the bottom row,
+as in the Macedonian phone layout, and the two BDS layouts with their desktop rows unchanged.
+The small figure on each key is the letter's share (\%, blend). Colours mark the thumb of
+the two-thumb model (blue, left; orange, right) and are stronger for letters with a larger
+share. A heavy outline marks a letter moved from the
+Android layout; \textbf{b} exchanges \mk{и} with \mk{г} and \mk{н} with \mk{ж}.}
+\label{fig:phonekbd}
+\end{figure}
+
+Phones need a separate analysis, because typing with eight fingers from resting keys does not
+exist there. We took the Macedonian layout of the Android Open Source Project keyboard, which
+repeats the desktop standard in rows of 11, 11 and 9 keys \parencite{aosp-latinime}, and applied
+two criteria from the touch-screen literature (Methods). The first is the distance a finger
+travels, summarised by the mean Fitts index of difficulty over pairs of consecutive letters and
+spaces \parencite{zhai2002}. The second is the ambiguity of neighbouring keys, which limits how
+well automatic correction can repair a tap that lands on the wrong key \parencite{dunlop2012}; we
+measure it as the share of word tokens that turn into another word, at least a tenth as frequent,
+when one letter is replaced by the letter of a neighbouring key.
+
+On the Android layout a tap travels \PhAospTravel\ key widths on average, and \PhAospAmb\% of
+word tokens are ambiguous in this sense (Fig.~\ref{fig:phonekbd}a, \EDT{tab:phone}). The ambiguity has identifiable
+sources. The keys of \mk{и} and \mk{о} are side by side, and these two letters distinguish the
+clitics \mk{ги} and \mk{го} and the words \mk{си} and \mk{со}; \mk{н} lies below \mk{ј}
+(\mk{на}, \mk{ја}), \mk{в} below \mk{г} (\mk{во}, \mk{го}) and \mk{м} beside \mk{н} (\mk{не},
+\mk{ме}; \mk{ми}, \mk{ни}). These are among the most frequent words of the language, and choosing
+between them takes context, not a dictionary.
+
+Rearranging the letters for travel alone lowers the mean index of difficulty by \PhFastFitts\%,
+but it moves \PhFastMoved\ letters and leaves \PhFastAmb\% of tokens ambiguous. Rearranging for
+ambiguity alone brings the ambiguous share to \PhClearAmb\% but slightly lengthens travel, and weighting
+the two criteria equally gives \PhBalFitts\% less travel and \PhBalAmb\% ambiguous tokens. Most
+of the reduction in ambiguity needs very few changes. Exchanging \mk{н} with \mk{љ} and \mk{и}
+with \mk{г}, four letters in all, lowers the ambiguous share from \PhAospAmb\% to \PhFewAmb\%;
+\PhSomeMoved\ moved letters give \PhSomeAmb\% together with \PhSomeFitts\% less travel, and
+\PhManyMoved\ give \PhManyAmb\% and \PhManyFitts\%. The statistics that argue for a new
+arrangement on the desktop thus point to a different and much smaller change on phones, one aimed
+at correction more than at travel.
+
+Most people type on phones with two thumbs \parencite{palin2019}, so we repeated the analysis
+with the two-thumb model of \textcite{mackenzie2002}, which predicts an expert typing rate
+(\EDT{tab:phonethumbs}). It gives the Android layout \PtAospWpm\ words per minute. A layout
+optimised for this model reaches \PtFastWpm\ (\PtFastGain\% more) by raising the share of
+letter pairs typed by different thumbs from \PtAospAlt\% to \PtFastAlt\%; like the alternation
+candidate for the desktop it gathers all five vowels on one side, but it moves \PtFastMoved\
+letters and leaves \PtFastAmb\% of tokens ambiguous. The layout with the least travel for one
+finger gains only \PtOneGain\% for two thumbs, so the single-finger criterion is a poor guide to
+two-thumb typing. Weighting speed and ambiguity equally gives \PtBalGain\% more speed with
+\PtBalAmb\% ambiguous tokens. The conclusion about small changes is the same as before: here the
+search exchanges \mk{и} with \mk{г} and \mk{н} with \mk{ж} (Fig.~\ref{fig:phonekbd}b), which lowers the ambiguous share to
+\PtFewAmb\% at an unchanged rate, whereas speed begins to rise only when about half of the
+letters move (\PtManyMoved\ letters: \PtManyGain\% faster). All of these are model values. They
+have not been tested with typists, and they ignore gesture typing and the context that
+correction software uses, which may already resolve some of these pairs.
+
+A further option is to keep one arrangement on both devices, as typists of Bulgarian do. An
+open-source Android keyboard carries BDS over to the rows of 11, 11 and 9 keys by moving \mk{б}
+to the end of the top row \parencite{heliboard}, as the Macedonian phone layout moves \mk{ѓ} and
+\mk{ж} to the end of the bottom row. We carried the alternation and rolls candidates over by the
+Macedonian rule. The two BDS layouts need no rule: without the key of \mk{ъ} their rows already
+have 11, 11 and 9 letters, so the phone repeats the desktop arrangement. All four were scored
+with the two-thumb model (Fig.~\ref{fig:phonekbd}g--j, \EDT{tab:phonethumbs}).
+The rhythm survives the transfer. On the alternation candidate \PpAltAlt\% of letter pairs are
+typed by different thumbs, and on the two BDS layouts \PpBdsAlt\% and \PpBdxAlt\%. The predicted
+rate is \PpBdsGain\% above that of the Android layout for the BDS-based layout, \PpAltGain\%
+for the alternation layout and \PpBdxGain\% for the BDS-adjusted layout, where the balanced phone
+layout gains
+\PtBalGain\%. The rolls candidate gains \PpRolGain\%. The price is ambiguity. All four leave
+more word tokens ambiguous than the Android layout does, between \PpAltAmb\% and \PpBdsAmb\%
+against \PtAospAmb\%. A desktop layout gathers the most frequent letters on the home row, and on
+a phone these become neighbours that a slip of the thumb confuses. On the alternation candidate
+\mk{о} lies between \mk{а} and \mk{и} and below \mk{е}, which sets \mk{на} beside \mk{но},
+\mk{го} beside \mk{ги} and \mk{се} beside \mk{со}. In the model, one arrangement for both
+devices therefore costs nothing in speed and much in ambiguity.
+
+\FloatBarrier
+% ---------------------------------------------------------------------------------------
+\section*{Discussion}
+
+The letter statistics give two results that do not depend on the keyboard. Macedonian follows
+the model put forward for the Slavic languages, and it does so with the highest $K$ of the six
+languages compared, in encyclopedic and in web text. The value comes from a handful of letters
+that are almost never used, and across the six languages $K$ is ordered by the share of the
+rarest letters and not by the size of the alphabet. A parameter of the model therefore reflects
+the orthography as well as the language, which the respelling shows directly: it removes about
+half of the difference from Bulgarian.
+
+The comparison with Bulgarian touches a sensitive subject. Bulgarian and Macedonian linguistics
+describe the same dialect area with conflicting claims. The Bulgarian dialect atlas treats all
+of its dialects as Bulgarian \parencite{bda2001}, Macedonian dialectology treats those of
+Macedonia as dialects of Macedonian \parencite{vidoeski2005}, and the disagreement reaches
+beyond linguistics \parencite{sussex2006,friedman1993conf}. Figure~\ref{fig:maps} therefore shows a
+map from each tradition. We take no side in this dispute, and the statistics do not decide how
+the dialects should be classified. They concern the two standard languages as they are written
+today, and they can be recomputed from the public data. What they show does not depend on the
+names: the letter statistics of the two standards differ, about half of the difference in $K$
+is a matter of spelling, and the other half follows sound correspondences on which both
+traditions agree, such as \mk{а} for the old \mk{ѫ} in the western and central dialects, which
+both maps set apart from the east.
+
+The weakness of the standard layout is large and does not depend on the details of our model: the
+count of same-finger pairs and the share of letters on the resting keys follow directly from the
+corpus and the conventional finger assignment. That a rearrangement can remove most same-finger
+pairs is likewise robust, since three candidates built in different ways bring them below one per
+cent.
+
+The model does not single out one layout. The three best candidates are close on the model's
+measures, their order changes between corpora, and they embody different trade-offs. The
+comparison with typing times adds one distinction: it supports the alternation and BDS-adjusted
+layouts more than the rolls layout, whose defining reward it does not confirm. That evidence
+concerns speed on a layout learned long ago; whether rolls are more comfortable, or easier to
+learn, it cannot say. What
+separates them in practice is who has to learn them. A typist who knows BDS can use the BDS-based
+layout immediately and the BDS-adjusted layout after relearning \BdxMoved\ letters. A typist who
+knows only the standard Macedonian layout gains nothing from that: for such a typist every
+candidate, including the BDS family, is a new layout, and the BDS family in addition moves
+punctuation. We have no data on how many Macedonian typists know BDS. For a national standard the
+relevant comparison is therefore the standard-anchored curve of Fig.~\ref{fig:frontier}, and the
+choice between a layout that keeps part of the standard arrangement and one that abandons it is a
+question for typing trials and for consultation, not for the cost model. An established layout is
+hard to displace whatever the merits of its rivals \parencite{david1985}. Typists who write both
+Bulgarian and Macedonian face a further trade-off. The BDS-based layout lets them use one
+arrangement for both languages; the BDS-adjusted layout does not, because six frequent letters
+would sit on different keys in the two languages, and interference between two similar layouts may
+cost more than the model's gain is worth.
+
+The experience of other countries shows that the quality of a
+layout is not what decides its use. Among Latin-script languages, the Dvorak layout never
+displaced QWERTY \parencite{david1985,liebowitz1990}. In Turkey the frequency-based F layout was
+proclaimed the standard in 1955, yet in spite of efforts to make it mandatory in the public sector
+a QWERTY layout extended with the Turkish letters is the dominant one; few laptop models are sold
+with F legends, and users who want the layout resort to stickers or a second keyboard
+\parencite{tok2019}. Latvia has an ergonomic national layout, but the QWERTY-based layout is the
+one in general use \parencite{vitolins2017}. France took a different route in 2019. Its standard
+is voluntary, was drafted with keyboard manufacturers on the committee, and drew more than 3\,000
+comments in a public enquiry; its main layout leaves the 26 letters and the digits where they are
+and rearranges only the other characters, and a fully redesigned layout is offered beside it as a
+second option \parencite{afnor2019,feit2021}. Among Cyrillic-script languages, Bulgaria is the
+case in which a frequency-based layout did become established, having been introduced with the
+typewriter; even there a phonetic layout modelled on QWERTY is in use beside it, and a revision of
+both prepared in 2006 met with criticism \parencite{zinoviev2009,stambolieva2007}.
+
+Three lessons follow for Macedonian. First, a layout spreads when it is printed on the hardware
+people buy. No keyboard is manufactured with the legends of any candidate, so a new layout can at
+first be used only by touch or with stickers, as in Turkey. In North Macedonia this barrier is
+lower than it sounds. We found no data on the proportion of ANSI and ISO keyboards in use, but in
+our observation the keyboards sold in hardware stores carry the standard Macedonian arrangement as
+stickers, not as factory legends, and experienced users often work on keyboards with US, UK or
+German legends and type Cyrillic by touch. Cyrillic legends are thus already an add-on: a new
+layout would need a different set of stickers, not a different keyboard. The same observation
+suggests that both ANSI and ISO keyboards are in circulation, since US legends come on the former
+and UK and German legends on the latter; all candidates therefore use only keys present on both. Second, a mandate has not
+been enough where hardware and habit pointed the other way. Third, the reforms that were carried
+through either kept what typists already knew or offered the new layout beside the old one. This
+argues for proposing a frequency-based Macedonian layout as an additional standard layout next to
+the existing one, as BDS and the phonetic layout coexist in Bulgaria, and not as its replacement.
+It also gives the learning-cost curves a practical role: the standard-anchored curve identifies
+the changes that buy the most for the fewest relearned letters, which is the logic of the French
+revision.
+
+Phones call for a separate answer. They are where much everyday reading and writing now takes
+place; in 2026 roughly 60\% of web page views in North Macedonia came from mobile phones
+\parencite{statcounter}. The desktop candidates of this paper do not transfer well to them:
+carried over, they keep their rhythm but leave \PpAmbLow--\PpAmbHigh\% of word tokens ambiguous,
+more than the present layout. Typing on a touch screen is a different motor task. It is done mostly with the thumbs and
+with the help of automatic correction \parencite{palin2019}, and without resting keys and an
+eight-finger assignment the measures of the desktop model lose their meaning. The design
+literature for touch screens accordingly uses other objectives. For a single finger or stylus,
+the standard model combines Fitts' law with pair frequencies, so that letters that often follow
+one another end up close together \parencite{zhai2002}. For two thumbs, the objectives are short
+thumb travel and alternation between the thumbs \parencite{oulasvirta2013}. For gesture typing,
+the traces of different words must be kept apart \parencite{smith2015}. Because the software
+corrects errors, a layout is also judged by how well neighbouring keys can be told apart by the
+correction algorithm \parencite{dunlop2012}. Macedonian adds a constraint of its own: 31 letters
+need more keys per row than the 26 of the Latin alphabet, which makes the keys narrower on the
+same screen.
+
+Two points bear on what a Macedonian phone layout could be. First, optimised touch layouts have
+not displaced the QWERTY arrangement, and later work therefore constrained the optimisation to
+stay close to it, trading some predicted speed for familiarity \parencite{bi2010,dunlop2012};
+familiarity plausibly counts for even more on a phone, where typists look at the keys. The
+exchange of two pairs of letters found here is a change of that kind, and it removes most of the
+ambiguity. Second, the phone has inherited the QWERTY-derived arrangement of the desktop. The
+Android keyboard lays Macedonian out as \mk{љ њ е р т ѕ у и о п ш} / \mk{а с д ф г х ј к л ч ќ}
+/ \mk{з џ ц в б н м ѓ ж}, with \mk{ѓ} and \mk{ж} moved to the end of the bottom row
+\parencite{aosp-latinime}. A typist thus meets the same layout on both kinds of device, and a
+change on one of them alone would break that agreement. Keeping the agreement with a new desktop
+layout is possible, but in the model it raises the ambiguity above its present level. Whether the phone and desktop layouts of
+a language should agree is a question that a standard would have to answer by naming the devices
+it covers.
+
+The study has limitations of six kinds.
+
+\textbf{Evidence.} There are no typing data for Macedonian or for any of the candidate layouts.
+The comparison with English typing times tests the terms of the model, not the layouts: the
+typists used QWERTY, and how quickly a pair of keys is struck after years on one layout need not
+predict how it would be struck on another. The metrics describe finger movements, not speed,
+error rate or comfort, and the evidence that such metrics translate into typing performance is
+disputed \parencite{liebowitz1990,norman1982}. We make no claim about health: nothing here shows
+that any layout lowers the risk of strain injury.
+
+\textbf{Model.} The weights, the finger capacities and the effort of the four rightmost keys are
+judgements; the sensitivity analysis shows how much depends on them. The finger assignment assumes
+ten-finger touch typing, whereas observational studies show that many everyday typists use fewer
+fingers and individual strategies \parencite{feit2016,dhakal2018}; for them the finger-based
+metrics apply only loosely, and typists who look at the keys depend on the printed legends. Only
+letters inside words are modelled. The space bar, punctuation, digits, the Shift key and the
+correction keys are not part of the cost, and pairs that span a word boundary are ignored,
+although in our sources Macedonian letters are only 76--80\% of all characters, spaces 16--18\%
+and other characters 4--6\%. One consequence is that the relocation of punctuation in the BDS
+family is not scored at all, although it is not negligible: the comma, about 1\% of all
+characters, moves to the Latin \textsf{Q} key, and the full stop, 0.9\% of characters in web text
+and 3.0\% in subtitles, moves to the digit row. The key model is the common row-staggered
+keyboard; compact laptop keyboards, split and column-aligned keyboards, and differences in hand
+size are not represented. Learning cost is counted as the number of moved letters, which does not
+measure how long relearning takes. And the search is heuristic, so the reported layouts are the
+best found, not proven optima.
+
+\textbf{Data.} The web sample is the first part of one corpus file, and subtitles are translated
+dialogue. Neither is a record of what people type: chat messages, e-mail, administrative and legal
+documents are not represented, and the equal blend is arbitrary. Words in Latin script inside
+Macedonian text, such as names, addresses and code, are not counted, and Macedonian written in
+Latin letters, which is common in informal online communication \parencite{ivkovic2015}, is
+outside the data. Published text has also been corrected, whereas typing includes errors and their
+correction.
+
+\textbf{Letter statistics.} The comparison between languages rests on Wikipedia articles and,
+for three of the languages, on web texts; of the Russian, Serbian and Ukrainian Wikipedias only
+the first part was read. Six models of ranked frequencies were compared and others were not
+tried. The respelling works on counts of letters and letter pairs and follows pronunciation, so
+it cannot restore Bulgarian word forms. The matching of word forms covers under half of the
+tokens of the three Bulgarian letters, \CogSamplePrecision\% of the automatically matched
+tokens were correct in the sample, and the sample was checked by one person. The Serbian web
+texts were converted back from Latin script.
+
+\textbf{Phones.} The phone analysis is a first step and has narrow limits. It models one finger
+and two thumbs on one keyboard of one screen width, and it takes the open-source Android layout
+as a stand-in for the keyboards people actually use, which we did not survey. Its measure of
+ambiguity is a property of the vocabulary, not a count of errors that typists make. Gesture
+typing and the context that correction software uses are left out, and none of the phone layouts
+was tried by typists.
+
+\textbf{Deployment.} Most Macedonian typists also type in Latin
+script; a new Cyrillic layout removes the letter-by-letter correspondence with QWERTY that makes
+the standard layout easy to learn, and the cost of switching between two unrelated arrangements is
+not modelled. Whether shortcuts such as Ctrl+C follow the Cyrillic letters or the physical keys
+depends on the operating system and was not examined. We provide definitions for the X Keyboard
+Extension, which were used, and source files for Windows and macOS generated from them, which
+have not been tried on those systems. ChromeOS, Android and iOS need their own, and on managed
+computers in schools and offices users may not be allowed to install one. One-handed typists and
+typists with motor impairments have needs that an average-case cost function does not capture.
+Finally, typing courses, teaching material, examinations and procurement rules refer to the
+existing layout, and the cost of changing them is outside this study and may outweigh any gain in
+typing effort \parencite{david1985}.
+
+Whether the model's ranking carries over to people needs two kinds of trial: one with learners
+who have no touch-typing habit, comparing the standard layout with a candidate over equal hours of
+practice, and one with experienced typists of the standard layout and of BDS, measuring how long
+it takes to regain their former speed. Speed and error rate over time are the outcomes of
+interest, and the learning-cost curves give testable predictions about which partial changes
+should be cheapest.
+
+Within these limits, the results give a Macedonian standard something to start from: open
+statistics for two genres, a measured account of what the present layout costs, and a small set of
+candidates whose differences are stated in terms of what a typist would have to relearn. They also
+place Macedonian among the Slavic languages studied with the same model. The next
+steps are the addition of typed-text sources, typing trials of the candidates on the desktop and
+of the small exchanges on phones, and consultation with typists and with the national standards
+body before any layout is proposed as a standard.
+
+% ---------------------------------------------------------------------------------------
+\section*{Methods}
+
+\subsection*{Corpora}
+
+We used two corpora that may be redistributed and processed without restriction or with
+attribution only. The first, CLASSLA-web.mk~1.0 \parencite{classlaweb,ljubesic2024}, is a web
+corpus of Macedonian released under CC0. It is derived from MaCoCu-mk~2.0
+\parencite{macocu,banon2022} and is tokenised, lemmatised and labelled by genre. The full file is
+4.8\,GB compressed; we processed the first 300\,MB of the compressed stream, which contains
+\WebTexts\ texts. Only paragraphs labelled as Macedonian were counted, and sentences were rebuilt
+from the token column using the corpus's glue markers, so that spaces and punctuation appear where
+a typist would type them. The second is the Macedonian monolingual file of OpenSubtitles~v2024,
+distributed through OPUS \parencite{lison2016,tiedemann2012}, which provides conversational
+language. We kept a line only if at least 80\% of its letters belong to the Macedonian alphabet
+and it contains no letter specific to another Cyrillic alphabet; \SubsSkipped\ lines were
+discarded by this filter. A third candidate source, an online dictionary with per-entry frequency
+ranks, was not used because its terms forbid automated access.
+
+For the analysis the relative frequencies of the two sources are averaged with weight one half
+each. The weighting is a judgement, not a measurement of what people type, which is why results
+are also reported for each source separately. Pairs and triples are counted inside words only;
+pairs that span a space are not counted, because the space bar is struck by a thumb and resets the
+hand.
+
+The test source is the article text of the Macedonian Wikipedia \parencite[dump of 1 December 2026;][]{mkwiki}. Markup was removed with a simple filter that drops templates, tables,
+references, headings and file and category links and replaces links by their visible text;
+paragraphs shorter than 40 characters were dropped, and the line filter described above discarded
+a further \WikiSkipped\ paragraphs. The unit counted as a sentence in \EDT{tab:corpora} is the
+subtitle line for the subtitles and the paragraph for Wikipedia.
+
+\subsection*{Rank-frequency model}
+
+The letter counts of each source were sorted in decreasing order and fitted with the 1-displaced
+negative hypergeometric distribution
+\[
+P_x=\binom{M+x-2}{x-1}\binom{K-M+n-x}{n-x+1}\Big/\binom{K+n-1}{n},\qquad x=1,\dots,n+1,
+\]
+with $n$ fixed at the number of letters minus one, as in the studies of Slavic letter frequencies
+\parencite{grzybek2009}. The parameters $K>M>0$ were estimated by minimising the chi-square
+statistic, and fit is reported as the discrepancy coefficient $C=\chi^2/N$, because with samples
+of this size the chi-square test rejects every model. Entropy is $-\sum_a f_a\log_2 f_a$ and the
+repeat rate is $\sum_a f_a^2$.
+
+Five other distributions on the ranks $x=1,\dots,I$, with $I$ the number of letters, were fitted
+in the same way: Zipf--Mandelbrot, $P_x\propto(x+b)^{-a}$; Good, $P_x\propto p^x/x^a$; zeta,
+$P_x\propto x^{-a}$; geometric, $P_x\propto q^x$; and Whitworth,
+$P_x=\frac{1}{I}\sum_{j=x}^{I}1/j$, which has no free parameter. The single texts are the
+articles of the Macedonian, Bulgarian and Slovene Wikipedias and of the first part of the dumps
+of the Russian (pages 1 to 224\,167), Serbian (pages 1 to 1\,500\,000) and Ukrainian (pages 1
+to 194\,007) Wikipedias that have at least 10\,000 letters after the markup filter and the
+paragraph filter described above \parencite{mkwiki,wikidumps}. For Russian, \mk{ё} is counted as
+\mk{е}, which gives 32 letters, and of the Serbian Wikipedia, which holds text in both scripts,
+only paragraphs in Cyrillic pass the filter. Every article was fitted separately. To see what
+the rare letters contribute, the negative hypergeometric distribution was refitted to the 25 and
+to the 20 most frequent letters of every text, with $n$ reduced accordingly. For the comparison
+with Bulgarian it was fitted to the 24 letters that the two alphabets share, and to the
+Macedonian texts after their letter counts had been converted to Bulgarian spelling conventions
+(rules in \EDT{tab:respell}). The conversion works on the counts of letters and of fifteen
+letter pairs per text. It therefore follows pronunciation and cannot restore Bulgarian word
+forms, and the Bulgarian letter \mk{ъ} enters only in a variant that writes syllabic \mk{р}
+(between consonants, or marked by an apostrophe) as \mk{ър}. The same fit on shared letters
+was made for Macedonian and Serbian (28 letters). Web texts with at least 10\,000 letters were fitted as
+a second kind of text for Macedonian, Bulgarian and Serbian: the \SingleMkWebTexts\ such texts
+of the web sample, and \SingleBgWebTexts\ and \SingleSrWebTexts\ texts from the
+first 300\,MB of the Bulgarian and Serbian corpora of the same family
+\parencite{classlawebbg,classlawebsr}. The Serbian corpus stores all text in Latin script and
+records the script of the source. Only paragraphs written in Cyrillic were counted, after
+conversion back to Cyrillic. The relation between $K$ and the rarest letters was
+described by a least-squares line of $K$ on the logarithm of the share of the five rarest
+letters of each text.
+
+What the conversion cannot restore was examined on word forms. Every Bulgarian word form with
+\mk{ъ}, \mk{я} or \mk{щ} was written with Macedonian letters, and each of the three letters was
+replaced by every candidate counterpart: \mk{ъ} by \mk{а}, \mk{о}, \mk{у}, \mk{е} or nothing,
+\mk{я} by \mk{ја}, \mk{е}, \mk{а} or \mk{о}, and \mk{щ} by \mk{шт} or \mk{ќ}. Among the
+resulting strings, the most frequent Macedonian subtitle word form whose relative frequency is
+within a factor of \CogRatio\ of the Bulgarian one was taken as the counterpart, and the tokens
+of the Bulgarian letter were booked to the replacement used. The procedure finds spellings that
+correspond, and these need not be the same word. To measure how often they are,
+\CogSampleDraws\ matched tokens (\CogSamplePairs\ different pairs) were drawn at random from the
+automatically matched pairs and checked by the author, who reads both languages. In
+\CogSamplePrecision\% of them the Macedonian form was the same word in the same form (95\%
+interval \CogSampleLow--\CogSampleHigh\%). The errors were different words whose spellings
+happen to correspond, such as Bulgarian \mk{носът} `the nose' matched with \mk{носат} `they
+carry' and not with \mk{носот}. One pair counted as half correct, because \mk{съд} is
+\mk{суд} as `court' and \mk{сад} as `vessel'. The counterparts of \CogOverrides\ words were
+set by hand: the most frequent ones beforehand, and afterwards the errors found in the check
+and errors of the same kinds among the most frequent pairs.
+They cover \CogHandShare\% of the matched tokens. Word forms that differ in more than the three
+letters stay unmatched, so the shares describe the matched part of the vocabulary only. The Bulgarian word forms come from the
+first 200\,MB of the compressed Bulgarian file of OpenSubtitles (\CogBgTokens~million tokens),
+filtered like the Macedonian subtitles.
+
+Sampling intervals
+of the layout measures come from 2\,000 bootstrap samples of the texts of each source (web
+texts, blocks of 1\,000 subtitle lines, Wikipedia articles), with the blend taken as the mean of
+independently resampled web and subtitle values; the 2.5th and 97.5th percentiles are reported. For the
+vowel and consonant structure, the vowels are \mk{а е и о у} for Macedonian, with \mk{ъ ю я} added
+for Bulgarian, and a e i o u for English; the expected share of mixed pairs uses the shares of
+vowels in the first and in the second place of a pair.
+
+\subsection*{Layout families}
+
+We consider two families of layouts, which differ in the keys that hold letters. In the
+\emph{standard-key family} the 31 letters are permuted over the 31 keys they occupy in the
+standard Macedonian layout: the 26 letter keys of the Latin layout and five punctuation keys to
+their right. Digits, comma, full stop and the remaining punctuation keep their positions, with one
+exception described under `Non-letter keys'. The two optimised candidates belong to this family.
+In the \emph{BDS family} the letters occupy the letter keys of BDS except the key of \mk{ъ},
+and the key to the right of \mk{ц}. These keys include the three to the right of the Latin
+\textsf{M} and exclude the Latin \textsf{Q} key and the rightmost key of the top row. Punctuation
+and the digit row are those of BDS, except that the semicolon moves to the key of \mk{ъ}. In both
+families
+all letters are on keys that exist on ANSI as well as ISO keyboards; the additional ISO key is not
+used for a letter.
+
+\subsection*{Key model}
+
+Each key is assigned to a finger by the conventional touch-typing columns; the five keys to the
+right of the Latin letters belong to the right little finger. Each key also has an effort value.
+For the keys that it covers we use the difficulty grid published with the Workman layout
+\parencite{workman}, which grades each key from 1 (the resting keys of the three long fingers) to
+4 (the corner keys and those reached by a diagonal stretch of an index finger). For the four keys
+further to the right, which that grid does not cover, we assign 3.0, 4.5, 5.5 and 6.5 with
+increasing distance from the resting position. These four values are our extrapolation. The three
+bottom-row keys used only by the BDS family are covered by the grid (3, 4 and 4).
+
+\subsection*{Metrics}
+
+Let $f_a$ be the share of letter $a$, $f_{ab}$ the share of the ordered pair $ab$ and $f_{abc}$
+the share of the triple $abc$, all taken within words. For a layout that puts letter $a$ on key
+$\pi(a)$ we report the following. \emph{Resting keys, rows, stretch keys, hands, little fingers}:
+the share of letters typed on the eight resting keys, on each row, on keys that require a sideways
+movement, by the left hand, and by the little fingers. \emph{Same-finger pairs}: the share of
+pairs of different letters typed by one finger. \emph{Same-finger skip pairs}: the same for the
+first and third letter of a triple. \emph{Hand alternation}: the share of pairs typed by different
+hands. \emph{Rolls}: the share of pairs typed by two different fingers of one hand, at most one
+row apart, with neither key a stretch key; a roll is inward if it moves towards the index finger.
+\emph{Scissors}: pairs on neighbouring fingers of one hand that jump between the top and bottom
+rows. \emph{Redirects}: triples typed by three different fingers of one hand in which the
+direction of movement reverses. \emph{Finger load}: the share of letters typed by each of the
+eight fingers.
+
+\subsection*{Cost function}
+
+The cost of a layout $\pi$ is
+\begin{multline}
+C(\pi) = \sum_a f_a\,e_{\pi(a)}
+       + \sum_{a,b} f_{ab}\,P_{\pi(a)\pi(b)}
+       + w_{\mathrm{skip}} \sum_{a,c} g_{ac}\,S_{\pi(a)\pi(c)}\\
+       + w_{\mathrm{red}} \sum_{a,b,c} f_{abc}\,R_{\pi(a)\pi(b)\pi(c)}
+       + w_{\mathrm{load}} \sum_{k=1}^{8} \frac{L_k^2}{c_k},
+\end{multline}
+where $e$ is the key effort, $g_{ac}=\sum_b f_{abc}$, $S$ and $R$ indicate same-finger and
+redirect configurations, $L_k$ is the load of finger $k$ and $c_k$ its relative capacity (0.5 for
+little fingers, 0.8 for ring fingers, 1 for middle and index fingers). The last term is smallest
+when load is proportional to capacity, and it also balances the hands. The pair matrix $P$
+collects the penalties for same-finger pairs, scaled by $1 + 0.5\,\Delta r$ for a row distance
+$\Delta r$, and for scissors, minus the style-specific rewards: a reward for hand alternation in
+the alternation style and for inward and outward rolls in the rolls style. \EDT{tab:weights} lists
+the weights. They are our own choice of relative priorities and have not been fitted to human
+data.
+
+\subsection*{Search}
+
+The search is simulated annealing \parencite{kirkpatrick1983} over permutations. A move swaps two
+letters; the temperature falls geometrically from 0.05 to 0.0005 over \SearchSteps\ proposed
+moves; and the best layout visited is then improved by repeatedly applying the best single swap
+until none lowers the cost. Each style was run \SearchRestarts\ times from independent random
+starts. The final costs of the restarts ranged from \SearchAltBest\ to \SearchAltWorst\ for the
+alternation style and from \SearchRolBest\ to \SearchRolWorst\ for the rolls style.
+
+\subsection*{Transfer of BDS}
+
+The 24 letters shared by Bulgarian and Macedonian keep their keys in the BDS layout as shipped
+with the X Keyboard Extension \parencite{xkeyboard-config}. The seven Macedonian-only letters
+were placed by correspondence with the Bulgarian-only letters, so that a typist of BDS finds
+them where a related letter is: \mk{ќ} on the key of \mk{щ}, \mk{ј} on the key of \mk{й},
+\mk{њ} on the key of \mk{ь} and \mk{љ} beside it on the key of \mk{я}. For \mk{џ} and \mk{ѓ}
+there is no such letter; they take the keys of \mk{ю} and \mk{э}. The key of \mk{ъ} holds no
+letter: it gives the grave accent and, with Shift, the semicolon. The rarest letter, \mk{ѕ},
+takes the key to the right of \mk{ц}, where BDS has the semicolon. This placement is the
+author's choice and not the result of a search. Under the alternation cost function it costs
+\BdsLogicExtra\% more than the cheapest of the \BdsOrders\ orders of the seven letters on the
+same keys.
+
+\subsection*{Learning-cost analysis}
+
+To find the best layout in which at most $k$ letters have left their key in an anchor layout, we
+ran the same simulated annealing with an added penalty $\lambda$ for every letter off its anchor
+key. $\lambda$ was swept over twelve values from 0.4 to 0, with two runs of 250\,000 moves each,
+and for every $k$ the cheapest layout visited in any run was kept. Letters are swapped only among
+the keys the anchor uses for letters. All costs are those of the alternation cost function. With
+BDS as the anchor, the seven Macedonian-only letters are not counted, since a BDS typist has no
+habit for them, and in every layout kept they are put in the cheapest order on the keys they
+occupy. The layout with no shared letter moved ($k=0$) therefore costs \FrBdsStartCost, less than
+the BDS-based layout (\BdsCost), whose Macedonian-only letters are placed by correspondence. The
+BDS-adjusted layout is the layout with the fewest moved letters that closes at least
+\FrontierFraction\% of the cost gap between the layout at $k=0$ and the best layout found. The
+layouts obtained are upper bounds on the best achievable cost for each $k$.
+
+\subsection*{Sensitivity analysis}
+
+One choice of the cost model was changed at a time: each weight was halved and doubled (for the
+style reward of the rolls style, both roll rewards together); the capacity assumed for the little
+fingers was set to 0.35 and to 0.65, and all capacities were set equal; and the effort of the four
+extrapolated keys was set to 4 and raised by 50\%. For each of the \SensAltVariants\ variants of
+each style the search was repeated with eight restarts of 500\,000 moves, together with a local
+search started from the reported layout, and the cheapest result was kept. For each variant we
+report the number of letters of the re-optimised layout that sit on a different key than in the
+reported layout, the metrics of the re-optimised layout under the unchanged key model, and the
+\emph{regret} of the reported layout,
+\[
+\frac{C'(\pi_{\mathrm{reported}}) - C'(\pi')}{C'(\pi_{\mathrm{standard}}) - C'(\pi')},
+\]
+where $C'$ is the changed cost function and $\pi'$ the best layout found for it. The regret is the
+part of the possible improvement over the standard layout that the reported layout gives up if the
+variant, and not our model, is taken as correct.
+
+\subsection*{Reference layouts}
+
+For the comparison with other languages we counted letters, pairs and triples in the first
+150\,MB of the compressed English and Bulgarian monolingual files of OpenSubtitles~v2024
+(\RefEnLetters\ and \RefBgLetters\ million letters), with the same line filter as for Macedonian.
+The key model was applied unchanged to QWERTY, Dvorak and Colemak for English and to BDS for
+Bulgarian. The Bulgarian phonetic layout was not included because it places a letter on the key to
+the left of the digit~1, which the key model does not cover. In this comparison the Macedonian
+layouts are scored on the subtitle source alone, so that all rows describe the same kind of text.
+
+\subsection*{Typing-time comparison}
+
+The dataset of \textcite{dhakal2018} contains the key presses of about 168\,000 volunteers who each
+transcribed 15 English sentences in an online typing test; it is free for non-commercial research
+with attribution. We used the participants who reported a QWERTY layout on a full-size or laptop
+keyboard and divided them into those who reported typing with nine or ten fingers and all others.
+For every two consecutive key presses within a sentence that are both lower-case letters, whether
+or not they were correct, we took the time between the two presses and kept it if it was at most
+2\,000~ms. Participants with fewer than 200 such intervals were excluded. Each interval was
+divided by the participant's mean interval, so that fast and slow typists count equally. Every
+ordered pair of letters was classified with the key model, applied to QWERTY, into the classes of
+\EDT{tab:keystrokes}a; class means are means over participants of each participant's own class
+mean.
+
+For the regression, the relative intervals were pooled per letter pair and pairs with fewer than
+2\,000 observations were dropped. The mean relative interval of a pair was regressed, with weights
+proportional to the number of observations, on the base-10 logarithm of the pair's share among
+English letter pairs (from the subtitle counts used for the reference layouts), an indicator for
+a repeated key, the effort of the second key, and the pair terms of the cost function: the
+same-finger term scaled by row distance, scissor, hand alternation, inward roll and outward roll.
+The standard errors treat letter pairs as independent observations and are therefore likely to be
+too small. The time model for a layout is the sum of the fitted effort and pair terms over the
+within-word letter pairs of the language, with a constant chosen so that English on QWERTY has a
+mean of one; the frequency term and the repeated-key term do not depend on the layout and are left
+out. The model was minimised for Macedonian by the annealing procedure described above (eight
+random starts of 300\,000 moves and one start from each reported layout), and the shortfall of a
+layout is its distance from that optimum as a fraction of the distance of the standard layout.
+
+\subsection*{Touch-screen model}
+
+The geometry is that of the portrait phone keyboard of the Android Open Source Project for South
+Slavic layouts \parencite{aosp-latinime}: two rows of 11 keys, each 9.091\% of the keyboard width;
+a third row of 9 keys of 8.711\% that begins after a shift key of 10.8\%; and a space bar from
+25\% to 75\% of the width in the fourth row. The keyboard is 205.6 density-independent pixels
+high; for a screen 360 such pixels wide, which we assume, the distance between rows is 1.57 key
+widths. Travel is computed for a single pointer over pairs of consecutive characters in which
+both are Macedonian letters or the space, taken from the blend of the two design sources; pairs
+with other characters are ignored. The index of difficulty of a pair is $\log_2(D/W+1)$, with $D$
+the distance between key centres and $W$ the width of the target key; for the space bar $D$ is
+the distance to the nearest point of its centre line. With a zero intercept in Fitts' law the
+movement time is proportional to this index.
+
+For ambiguity the vocabulary is the set of word forms with a share of at least one per million
+tokens in the blend (\PhVocab\ forms covering \PhCoverage\% of the word tokens). Two keys are
+neighbours if they are adjacent in a row, or in adjacent rows with centres less than half a key
+width apart horizontally. A word token is ambiguous if replacing one of its letters by the letter
+of a neighbouring key gives a word of the vocabulary that is at least one tenth as frequent; a
+looser variant accepts any word of the vocabulary. The search minimises an additive version of
+the measure, the sum over neighbouring keys of the token mass of the words that the two letters
+make confusable. Layouts were searched by the annealing procedure described above (eight starts
+of 200\,000 moves) for travel alone, for ambiguity alone and for the sum of the two, each divided
+by its value on the Android layout. Layouts that move few letters were obtained by adding a
+penalty for every letter not on its Android key, swept over nine values, and keeping the best
+layout found for each number of moved letters. With a row distance of one key width in place of
+1.57, the reduction in the index of difficulty is \PhFastSquare\% for the least-travel layout and
+\PhBalSquare\% for the balanced one.
+
+For two thumbs we used the model of \textcite{mackenzie2002} with its published constants. A
+thumb moves to a key in $176+64\log_2(A/W+1)$~ms. If a key is pressed by the same thumb as the
+previous key, this time is added; if it is pressed by the other thumb, the press follows the
+previous one after at least 88~ms, or later if the thumb's own movement from its last key is not
+yet complete. The space is pressed by the thumb that did not type the last letter, and a thumb
+not used since before the preceding space is taken to be ready. Each thumb takes the keys of its
+hand in touch typing, that is, the first five keys of each row belong to the left thumb. Every
+word form of the vocabulary is typed with its following space, once for each thumb that may have
+pressed the preceding space, weighted by how often words end on each side; the rate is expressed
+in words of five characters per minute. The searches for speed used the 5\,000 most frequent
+word forms, and the reported rates are computed on the full vocabulary.
+
+The desktop candidates were carried over to the phone as follows. For the candidates on the
+standard keys the two last letters of the top row go to the end of the bottom row, as in the
+Macedonian phone layout; this rule reproduces that layout from the standard desktop layout. The
+two BDS layouts are carried over unchanged: on the desktop the key of \mk{ъ} holds no letter and
+one letter sits to the right of \mk{ц}, so their rows have 11, 11 and 9 letters. They therefore
+differ from the Bulgarian BDS layout of the HeliBoard keyboard \parencite{heliboard}, which moves
+the last letter of the bottom row, \mk{б}, to the end of the top row: the letters to the right of
+the key of \mk{ъ} sit one key further left, and \mk{б} ends the bottom row.
+
+\subsection*{Non-letter keys}
+
+BDS provides the numero sign (№) on the main layer, on Shift+0, and the sign is used in Macedonian
+administrative writing. The standard Macedonian layout does not offer it. In the two candidates of
+the standard-key family we place it on Shift+7, where the standard layout has the ampersand, and
+move the ampersand to AltGr+7. The corpora support the second half of this choice: the ampersand
+accounts for about one in 100\,000 characters of web text (\EDT{tab:punct}). They do not show
+demand for the numero sign, which occurs 12 times in the subtitles and fewer than five times in
+the web sample; its inclusion rests on convention in formal documents, a kind of text that web
+pages and subtitles under-represent. All other non-letter keys of that family are unchanged,
+including the Macedonian quotation marks on Shift+2 and Shift+3. These typographic quotation marks
+are absent from the corpora as well, but this reflects normalisation in the sources, which use the
+straight quotation mark, and says nothing about how often writers want them. The layouts of the
+BDS family take their non-letter keys from BDS, so the numero sign is on Shift+0 and the comma
+is on the Latin \textsf{Q} key; the letters \mk{ѐ} and \mk{ѝ} are reached with AltGr on \mk{е} and
+\mk{и}. One key differs: the key of \mk{ъ} gives the grave accent, the semicolon with Shift and
+the section sign with AltGr and Shift, because the semicolon key of BDS holds a letter.
+
+\section*{Data availability}
+
+The corpora are available from their publishers: the three CLASSLA-web corpora from the CLARIN.SI
+repository \parencite{classlaweb,classlawebbg,classlawebsr}, OpenSubtitles~v2024 from OPUS \parencite{lison2016,tiedemann2012} and the
+Wikipedia text from the Wikimedia dumps \parencite{mkwiki,wikidumps}; the letter counts per
+article used for the single-text fits are in \texttt{data/wikipedia-articles/}. The keystroke dataset is available
+from its authors at \url{https://userinterfaces.aalto.fi/136Mkeystrokes/} \parencite{dhakal2018};
+we redistribute only the mean intervals per letter pair derived from it. The
+derived frequency tables for letters, pairs and triples, and the files behind every table and
+figure, accompany this manuscript.
+
+\section*{Code availability}
+
+The scripts that compute the statistics, score layouts, run the searches and generate every table
+and figure in this paper, together with the layout files, the X Keyboard Extension definitions
+of the candidate layouts and the untested Windows and macOS sources derived from them, accompany
+this manuscript.
+
+\printbibliography[title=References]
+
+\section*{Funding}
+
+This research received no specific funding.
+
+\section*{Motivation and competing interests}
+
+The author declares no financial competing interests. Two personal circumstances could bias the
+study and are stated here for that reason.
+
+The first is a preference. The author has typed Bulgarian on BDS for years and prefers it to the
+standard Macedonian layout; the wish for a Macedonian layout of the same kind is the reason the
+study was undertaken, and the reason the BDS-based layouts were added to the layouts optimised
+from scratch.
+
+The second is the author's position between the two countries. The author is a citizen of North
+Macedonia who studies in Bulgaria and is affiliated with a university in each country, and the
+paper compares the two standard languages, a subject on which the scholarly traditions of the two
+countries disagree. Bulgarian was chosen as the language of comparison because it is the closest
+relative of Macedonian and the language for which BDS was designed, and the paper takes no
+position on how the languages and their dialects are classified.
+
+Several choices were made to limit these influences. Layouts were searched under two opposed
+design philosophies and scored with the same metrics, and the BDS-based layouts are reported with
+their weaknesses next to candidates that owe nothing to BDS. Sources of the Bulgarian and of the
+Macedonian tradition are cited side by side, and a map from each is shown. The rules by which
+Macedonian was respelled and the word pairs that were set by hand are the author's judgements,
+and the sample of word pairs was checked by the author alone; they are published with all
+statistics, code and layout definitions, so that the results can be recomputed with other
+assumptions. The intention is to provide open data and candidate layouts for discussion towards a
+Macedonian standard, not to promote a particular layout or product, and not to support either
+side of the dispute about the languages.
+
+% ---------------------------------------------------------------------------------------
+\clearpage
+\section*{Extended Data}
+\renewcommand{\tablename}{Extended Data Table}
+\setcounter{table}{0}
+\renewcommand{\theHtable}{ED.\arabic{table}}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Corpora after filtering.} The last column is the share of Macedonian letters that
+are upper case.}
+\label{tab:corpora}
+\begin{tabular}{lrrrr}
+\toprule
+Source & Sentences & Tokens & Letters & Upper case (\%)\\
+\midrule
+\tabinput{generated/corpora}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Share of each letter (\%), ordered by the blend.}}
+\label{tab:letters}
+\begin{tabular}{crrr@{\hspace{2.5em}}crrr}
+\toprule
+Letter & Web & Subtitles & Blend & Letter & Web & Subtitles & Blend\\
+\midrule
+\tabinput{generated/letters}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Most frequent letter pairs and triples within words.} Share of all pairs and of
+all triples (\%, blend).}
+\label{tab:ngrams}
+\begin{tabular}{cr@{\hspace{3em}}cr}
+\toprule
+Pair & Share & Triple & Share\\
+\midrule
+\tabinput{generated/ngrams}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Share of selected characters among all characters, spaces included (\%).}
+Question and exclamation marks are far more frequent in subtitles, as expected for dialogue; the
+ampersand is rare in both sources.}
+\label{tab:punct}
+\begin{tabular}{crr}
+\toprule
+Character & Web & Subtitles\\
+\midrule
+\tabinput{generated/punct}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Vowels and consonants in letter pairs.} Letter pairs inside words by type, in
+per cent (V, vowel; C, consonant), and the share of mixed pairs expected if the two places of a
+pair were independent.}
+\label{tab:vc}
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+Language & Source & Vowels & VV & VC & CV & CC & Mixed & Expected\\
+\midrule
+\tabinput{generated/vowel-consonant}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Rank-frequency model of the letters.} Parameters $K$ and $M$ of the negative
+hypergeometric distribution fitted to the ranked letter counts, discrepancy coefficient $C$,
+determination coefficient $R^2$, entropy $H$ in bits and repeat rate. $N$ is the number of
+letters in millions.}
+\label{tab:letterdist}
+\small
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Language & Source & Letters & $N$ & $K$ & $M$ & $C$ & $R^2$ & $H$ & Repeat rate\\
+\midrule
+\tabinput{generated/letterdist}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Rival rank-frequency models.} Discrepancy coefficient $C$ of six distributions
+fitted to the ranked letter counts of each source; the lowest value in a column is in bold.}
+\label{tab:models}
+\small
+\begin{tabular}{lcrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Macedonian} & Bulgarian & English\\
+\cmidrule(lr){3-5}
+Distribution & Parameters & Web & Subtitles & Wikipedia & Subtitles & Subtitles\\
+\midrule
+\tabinput{generated/letter-models}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Single texts.} Negative hypergeometric distribution fitted to Wikipedia articles
+of at least 10\,000 letters and, for Macedonian, Bulgarian and Serbian, to web texts of that length: mean and standard deviation of $K$ and $M$, the published means for
+single texts \parencite{grzybek2009}, mean $C$, share of texts with $C<0.02$, and share of texts
+in which the distribution is the best of the six. Per-text results are in
+\texttt{results/letter-texts-*.tsv}.}
+\label{tab:texts}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{$K$} & \multicolumn{3}{c}{$M$} & & & \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Language & Letters & Texts & Mean & SD & Publ. & Mean & SD & Publ. & Mean $C$ & $C<0.02$ (\%) & Best (\%)\\
+\midrule
+\tabinput{generated/letter-texts}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Single texts cut to their most frequent letters.} Mean share of the letters
+beyond rank 25 and rank 20 (\%), and mean $K$ of the negative hypergeometric distribution fitted
+to all letters, to the 25 and to the 20 most frequent ones. Data:
+\texttt{results/letter-texts-truncated.tsv}.}
+\label{tab:trunc}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Share beyond rank} & \multicolumn{3}{c}{Mean $K$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Language & Letters & 25 & 20 & All & 25 & 20\\
+\midrule
+\tabinput{generated/letter-truncated}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Macedonian respelled by Bulgarian conventions.} Negative hypergeometric distribution fitted to the single texts of Macedonian after their letter
+counts were converted to a Bulgarian-style spelling, and to the Bulgarian texts: mean $K$, $M$ and
+$C$, share of texts with $C<0.02$, share of texts in which the distribution is the best of the
+six, and mean share of the five rarest letters. Four letters: \mk{ѕ} as \mk{дз}, \mk{џ} as \mk{дж}, \mk{њ} as
+\mk{н}, \mk{љ} as \mk{л}. Bulgarian spelling: in addition \mk{шт} as \mk{щ}, \mk{ќ} and \mk{ѓ}
+as \mk{к} and \mk{г}, \mk{ј} as \mk{й}, with \mk{я} and \mk{ю} for \mk{а} and \mk{у} after
+\mk{ј}, \mk{љ}, \mk{њ}, \mk{ќ} or \mk{ѓ}, and \mk{ьо} for \mk{о} after the last four. With
+\mk{ър}: syllabic \mk{р} is also written \mk{ър}. Data: \texttt{results/letter-texts-respelled.tsv}.}
+\label{tab:respell}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Texts & Letters & $K$ & $M$ & Mean $C$ & $C<0.02$ (\%) & Best (\%) & Rarest 5 (\%)\\
+\midrule
+\tabinput{generated/letter-respelled}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Macedonian counterparts of Bulgarian \mk{ъ}, \mk{я} and \mk{щ}.} Pairs of
+corresponding word forms from subtitles: share of the matched tokens of the Bulgarian letter
+(\%), with examples (Bulgarian / Macedonian). A dash means that Macedonian writes no letter.
+Data: \texttt{results/cognates-bg-mk.tsv}.}
+\label{tab:cognates}
+\footnotesize
+\begin{tabular}{llrl}
+\toprule
+Bulgarian & Macedonian & Share (\%) & Examples\\
+\midrule
+\tabinput{generated/letter-cognates}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{The six most frequent same-finger pairs of each layout.} Share of all pairs
+(\%).}
+\label{tab:worst}
+\begin{tabular}{lp{0.74\textwidth}}
+\toprule
+Layout & Pairs\\
+\midrule
+\tabinput{generated/worst}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Share of letters typed by each finger (\%).} The target is the share proportional
+to the capacities assumed in the cost function.}
+\label{tab:fingers}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{BDS family} & \multicolumn{2}{c}{Standard-key family}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Finger & Target & Standard & Based & Adjusted & Alternation & Rolls\\
+\midrule
+\tabinput{generated/fingers}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Best layout found when at most $k$ letters leave their key in the anchor
+layout.} Resting-key share (\%), same-finger pairs (\%) and cost under the alternation cost
+function. From BDS at most 24 letters are counted.}
+\label{tab:frontier}
+\begin{tabular}{rrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Anchor: BDS-based} & \multicolumn{3}{c}{Anchor: standard}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$k$ & Resting & Same-finger & Cost & Resting & Same-finger & Cost\\
+\midrule
+\tabinput{generated/frontier}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Selected metrics on each source separately.} Web text and subtitles are the two
+sources from which the layouts were derived; Wikipedia text was not used in the design. Values are
+percentages; effort is in model units.}
+\label{tab:robust}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Resting keys} & \multicolumn{3}{c}{Same-finger} & \multicolumn{3}{c}{Redirects}
+ & \multicolumn{3}{c}{Effort}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Layout & Web & Subs & Wiki & Web & Subs & Wiki & Web & Subs & Wiki & Web & Subs & Wiki\\
+\midrule
+\tabinput{generated/robust}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Sensitivity of the two optimised candidates to single changes in the cost
+model.} Mov., letters on a different key than in the reported candidate. Regr., regret: share of
+the improvement over the standard layout forgone by the reported candidate under the changed model
+(\%). Rest., S.-f. and Max. are the resting-key share, the same-finger pairs and the load of the
+busiest finger (\%) of the re-optimised layout, measured with the unchanged key model.}
+\label{tab:sensitivity}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l@{\hspace{0.8em}}rrrrr@{\hspace{1.4em}}rrrrr}
+\toprule
+ & \multicolumn{5}{c}{Alternation} & \multicolumn{5}{c}{Rolls}\\
+\cmidrule(r{1.2em}){2-6}\cmidrule(l{0.2em}){7-11}
+Changed choice & Mov. & Regr. & Rest. & S.-f. & Max. & Mov. & Regr. & Rest. & S.-f. & Max.\\
+\midrule
+\tabinput{generated/sensitivity}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Typing times of English typists on QWERTY by the classes and terms of the key
+model.} \textbf{a},~Mean interval between two key presses, as a multiple of the typist's own mean
+interval, by class of letter pair. \textbf{b},~Weighted least-squares regression of the mean
+relative interval of a letter pair on the terms of the cost function (coefficient $\pm$ standard
+error). Touch typists are participants who reported typing with nine or ten fingers. Data from
+\textcite{dhakal2018}.}
+\label{tab:keystrokes}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{a}\quad Class of letter pair & Touch typists & Other typists\\
+\midrule
+\tabinput{generated/keystroke-classes}
+\bottomrule
+\end{tabular}
+
+\bigskip
+\begin{tabular}{lrr}
+\toprule
+\textbf{b}\quad Term & Touch typists & Other typists\\
+\midrule
+\tabinput{generated/keystroke-regression}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Phone layouts under the touch-screen model.} Letters moved relative to the
+Android layout; mean travel between consecutive keys in key widths; mean Fitts index of difficulty
+in bits and its change; share of word tokens that a slip to a neighbouring key turns into another
+word at least a tenth as frequent (Ambiguous) or into any word of the vocabulary (Loose).
+Balanced layouts minimise the sum of the two criteria, without restriction (free) or with a
+penalty on moved letters (limited). The layouts are listed in the file
+\texttt{results/phone.tsv}.}
+\label{tab:phone}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Layout & Moved & Travel & Index (bits) & Change (\%) & Ambiguous (\%) & Loose (\%)\\
+\midrule
+\tabinput{generated/phone}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Phone layouts under the two-thumb model.} Letters moved relative to the Android
+layout; predicted expert rate in words per minute and its change; share of letter pairs typed by
+different thumbs; share of ambiguous word tokens as in \EDT{tab:phone}. The last four rows are
+the desktop candidates carried over to the phone (Fig.~\ref{fig:phonekbd}g--j). The layouts are listed in
+the files \texttt{results/phone-thumbs.tsv} and \texttt{results/phone-ports.tsv}.}
+\label{tab:phonethumbs}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Layout & Moved & Rate & Change (\%) & Alternation (\%) & Ambiguous (\%)\\
+\midrule
+\tabinput{generated/phone-thumbs}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Weights of the cost terms for the two styles.}}
+\label{tab:weights}
+\begin{tabular}{lrr}
+\toprule
+Term & Alternation & Rolls\\
+\midrule
+\tabinput{generated/weights}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

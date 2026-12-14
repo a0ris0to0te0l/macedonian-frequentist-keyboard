@@ -1,0 +1,10 @@
+{
+  "sentences": 10460234,
+  "tokens": 51722087,
+  "skipped_lines": 127380,
+  "characters": 295941078,
+  "mk_letters": 225664741,
+  "distinct_word_forms": 375351,
+  "distinct_lemmas": 0,
+  "uppercase_share_of_mk_letters": 0.06038723169429468
+}

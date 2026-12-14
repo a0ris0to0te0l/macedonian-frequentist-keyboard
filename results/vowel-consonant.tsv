@@ -1,0 +1,11 @@
+kind	language	source	vowel_letters	VV	VC	CV	CC	mixed	mixed_if_independent	ratio
+language	Macedonian	blend	0.4473	0.0206	0.3411	0.5007	0.1376	0.8418	0.5059	1.6641
+language	Macedonian	Wikipedia	0.4405	0.0204	0.3516	0.4753	0.1528	0.8268	0.4989	1.6573
+language	Bulgarian	subtitles	0.4436	0.0181	0.3364	0.5076	0.1379	0.8440	0.5075	1.6630
+language	English	subtitles	0.3875	0.0651	0.3369	0.3765	0.2215	0.7134	0.4885	1.4603
+kind	layout	vowels_left	vowels_right	alternation	alternation_mixed	mixed_alternating
+layout	Standard	ае	иоу	0.5202	0.4402	0.5229
+layout	BDS-based	аеиоу		0.7841	0.7657	0.9096
+layout	BDS-adjusted	аеиоу		0.7881	0.7329	0.8706
+layout	Alternation		аеиоу	0.7817	0.7270	0.8636
+layout	Rolls	аи	еоу	0.4985	0.3934	0.4673

@@ -1,0 +1,7 @@
+layout	predicted_interval	change_from_standard	regret
+Standard	0.9937	0.0000	1.0000
+BDS-based	0.9561	-0.0378	0.3167
+BDS-adjusted	0.9475	-0.0465	0.1591
+Alternation	0.9448	-0.0492	0.1104
+Rolls	0.9740	-0.0198	0.6412
+Best under time model	0.9388	-0.0553	0.0000

@@ -1,0 +1,16 @@
+{
+ "max_iki_ms": 2000.0,
+ "min_pairs_per_participant": 200,
+ "groups": {
+  "touch": {
+   "participants": 68997,
+   "pairs": 25504849,
+   "mean_iki_ms": 174.31553017223595
+  },
+  "other": {
+   "participants": 75806,
+   "pairs": 28089251,
+   "mean_iki_ms": 213.35283314261937
+  }
+ }
+}

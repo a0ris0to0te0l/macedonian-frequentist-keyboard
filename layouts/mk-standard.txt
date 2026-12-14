@@ -1,0 +1,8 @@
+# Standard Macedonian layout (XKB mk basic / Windows KBDMAC)
+# The 31 letter positions on an ANSI keyboard:
+#   top:    Q W E R T Y U I O P [ ] \
+#   home:   A S D F G H J K L ; '
+#   bottom: Z X C V B N M
+љ њ е р т ѕ у и о п ш ѓ ж
+а с д ф г х ј к л ч ќ
+з џ ц в б н м

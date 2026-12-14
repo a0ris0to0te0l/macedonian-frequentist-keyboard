@@ -1,0 +1,10 @@
+{
+  "texts": 95650,
+  "sentences": 1564588,
+  "tokens": 35932563,
+  "characters": 197920031,
+  "mk_letters": 157679004,
+  "distinct_word_forms": 474671,
+  "distinct_lemmas": 309229,
+  "uppercase_share_of_mk_letters": 0.02900156573794695
+}

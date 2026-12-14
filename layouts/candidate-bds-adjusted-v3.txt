@@ -1,0 +1,5 @@
+# From results/frontier-bds-alternation.tsv: 6 letters moved from the anchor layout,
+# closing 84% of the cost gap to the best layout found. cost=2.5075
+_ у е з ш ѓ к ј д ќ ц њ _
+и о а с ж г в н т м ч
+љ ѕ _ џ ф х п р л б

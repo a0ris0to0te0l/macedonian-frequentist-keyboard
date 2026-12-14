@@ -1,0 +1,5 @@
+# Candidate, style=rolls, stats=data/classla-web-mk-sample:0.5,data/opensubtitles-mk:0.5, seed=1, cost=3.0677
+# Rows: Q..\ (13 keys), A..' (11 keys), Z..M (7 keys)
+л к и м ц ж ш ќ у п ф х џ
+р н а т г з д о е в б
+ј ѓ ѕ њ љ ч с

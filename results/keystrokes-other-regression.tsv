@@ -1,0 +1,12 @@
+term	coefficient	se
+intercept	0.305407	0.042531
+log10_frequency	-0.278947	0.013977
+repeat	-0.148653	0.040497
+effort_second	0.040408	0.007077
+sfb_w	0.031583	0.020475
+scissor	-0.008724	0.032825
+alt	-0.077214	0.021188
+roll_in	0.033467	0.027930
+roll_out	0.024550	0.029860
+r2	0.5817	
+n_pairs	364	

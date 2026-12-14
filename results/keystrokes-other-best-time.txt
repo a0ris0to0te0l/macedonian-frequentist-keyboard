@@ -1,0 +1,4 @@
+# Layout that minimises the fitted time model (not a candidate; see keystroke_fit.py)
+ж к л ј ч њ х у ф љ ѓ џ ѕ
+в н т р с ц о а е и п
+г б м д з ќ ш

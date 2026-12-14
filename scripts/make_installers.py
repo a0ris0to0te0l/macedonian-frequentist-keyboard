@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+"""Write Windows (.klc) and macOS (.keylayout) sources of the four candidate layouts.
+
+Usage (from the project root, on a system with xkbcomp and the X11 headers):
+  python3 scripts/make_installers.py
+
+The XKB definitions in xkb/symbols/mkopt are the reference. Each variant is
+resolved with xkbcomp, so the files written here carry exactly the characters
+that the Linux layouts produce, on four levels (plain, Shift, AltGr,
+Shift+AltGr). AltGr is the right Alt key on Windows and Option on macOS.
+
+  installers/windows/NAME.klc        source for Microsoft Keyboard Layout Creator 1.4
+  installers/macos/NAME.keylayout    copy to ~/Library/Keyboard Layouts/
+
+The files were generated on Linux and have not been tried on Windows or macOS.
+"""
+import os
+import re
+import subprocess
+import tempfile
+from xml.sax.saxutils import quoteattr
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KEYSYMDEF = "/usr/include/X11/keysymdef.h"
+
+# variant in xkb/symbols/mkopt, file name (at most 8 characters for Windows), description, macOS id
+VARIANTS = [
+    ("alternation", "mkalt", "Macedonian (frequency-based, alternation)", -19541),
+    ("rolls", "mkrolls", "Macedonian (frequency-based, rolls)", -19542),
+    ("bds", "mkbds", "Macedonian (BDS-based)", -19543),
+    ("bdsplus", "mkbdsadj", "Macedonian (BDS-adjusted)", -19544),
+]
+
+# XKB key name -> (Windows scan code, Windows virtual key, macOS key code, US character with Command)
+KEYS = {}
+for _i, (_vk, _mac) in enumerate(zip("1234567890", (18, 19, 20, 21, 23, 22, 26, 28, 25, 29))):
+    KEYS["AE%02d" % (_i + 1)] = ("%02x" % (2 + _i), _vk, _mac, _vk.lower())
+KEYS["AE11"] = ("0c", "OEM_MINUS", 27, "-")
+KEYS["AE12"] = ("0d", "OEM_PLUS", 24, "=")
+for _i, (_vk, _mac) in enumerate(zip("QWERTYUIOP", (12, 13, 14, 15, 17, 16, 32, 34, 31, 35))):
+    KEYS["AD%02d" % (_i + 1)] = ("%02x" % (0x10 + _i), _vk, _mac, _vk.lower())
+KEYS["AD11"] = ("1a", "OEM_4", 33, "[")
+KEYS["AD12"] = ("1b", "OEM_6", 30, "]")
+for _i, (_vk, _mac) in enumerate(zip("ASDFGHJKL", (0, 1, 2, 3, 5, 4, 38, 40, 37))):
+    KEYS["AC%02d" % (_i + 1)] = ("%02x" % (0x1e + _i), _vk, _mac, _vk.lower())
+KEYS["AC10"] = ("27", "OEM_1", 41, ";")
+KEYS["AC11"] = ("28", "OEM_7", 39, "'")
+KEYS["TLDE"] = ("29", "OEM_3", 50, "`")
+KEYS["BKSL"] = ("2b", "OEM_5", 42, "\\")
+for _i, (_vk, _mac) in enumerate(zip("ZXCVBNM", (6, 7, 8, 9, 11, 45, 46))):
+    KEYS["AB%02d" % (_i + 1)] = ("%02x" % (0x2c + _i), _vk, _mac, _vk.lower())
+KEYS["AB08"] = ("33", "OEM_COMMA", 43, ",")
+KEYS["AB09"] = ("34", "OEM_PERIOD", 47, ".")
+KEYS["AB10"] = ("35", "OEM_2", 44, "/")
+KEYS["SPCE"] = ("39", "SPACE", 49, " ")
+KEYS["LSGT"] = ("56", "OEM_102", 10, "`")       # the extra key of ISO keyboards
+ORDER = sorted(KEYS, key=lambda k: int(KEYS[k][0], 16))
+
+DEAD_GRAVE = "dead_grave"
+GRAVE_PAIRS = {"е": "ѐ", "и": "ѝ", "Е": "Ѐ", "И": "Ѝ", " ": "`"}
+
+# macOS keys that do not depend on the layout: key code -> character code
+MAC_FIXED = {36: 0x0D, 48: 0x09, 51: 0x08, 53: 0x1B, 52: 0x03, 76: 0x03, 71: 0x1B, 114: 0x05, 115: 0x01,
+             116: 0x0B, 117: 0x7F, 119: 0x04, 121: 0x0C, 123: 0x1C, 124: 0x1D, 125: 0x1F, 126: 0x1E}
+MAC_KEYPAD = {67: "*", 69: "+", 75: "/", 78: "-", 81: "=", 82: "0", 83: "1", 84: "2", 85: "3", 86: "4",
+              87: "5", 88: "6", 89: "7", 91: "8", 92: "9"}
+
+
+def keysym_table():
+    """Map keysym names to characters, from the X11 header."""
+    table = {}
+    pattern = re.compile(r"#define XK_(\w+)\s+0x([0-9a-fA-F]+)\s*/\*[ (]*U\+([0-9A-Fa-f]{4,6})")
+    plain = re.compile(r"#define XK_(\w+)\s+0x([0-9a-fA-F]+)")
+    with open(KEYSYMDEF, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = pattern.match(line)
+            if m and m.group(1) not in table:
+                table[m.group(1)] = chr(int(m.group(3), 16))
+                continue
+            m = plain.match(line)          # aliases without a code point in the comment
+            if m and m.group(1) not in table:
+                value = int(m.group(2), 16)
+                if 0x20 <= value <= 0xFF:
+                    table[m.group(1)] = chr(value)
+                elif 0x1000100 <= value <= 0x110FFFF:
+                    table[m.group(1)] = chr(value - 0x1000000)
+    table.update({"combining_grave": "̀", "combining_acute": "́"})
+    return table
+
+
+def to_char(name, table):
+    if name in ("NoSymbol", "VoidSymbol"):
+        return None
+    if name == DEAD_GRAVE:
+        return DEAD_GRAVE
+    if re.fullmatch(r"U[0-9A-Fa-f]{4,6}", name):
+        return chr(int(name[1:], 16))
+    if re.fullmatch(r"0x100[0-9A-Fa-f]{4}", name):
+        return chr(int(name, 16) - 0x1000000)
+    if name in table:
+        return table[name]
+    raise KeyError(f"keysym {name} has no character")
+
+
+def resolve(variant, table):
+    """Return {key name: [four characters or None]} of a variant, as compiled by xkbcomp."""
+    keymap = ('xkb_keymap {\n  xkb_keycodes { include "evdev+aliases(qwerty)" };\n'
+              '  xkb_types { include "complete" };\n  xkb_compat { include "complete" };\n'
+              f'  xkb_symbols { "{" } include "pc+mkopt({variant})+inet(evdev)" { "}" };\n'
+              '  xkb_geometry { include "pc(pc105)" };\n};\n')
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out = os.path.join(tmp, "in.xkb"), os.path.join(tmp, "out.xkb")
+        with open(src, "w", encoding="utf-8") as f:
+            f.write(keymap)
+        subprocess.run(["xkbcomp", "-I" + os.path.join(ROOT, "xkb"), "-w", "0", "-xkb", src, out], check=True)
+        with open(out, encoding="utf-8") as f:
+            text = f.read()
+    layout = {}
+    for m in re.finditer(r"key\s+<(\w+)>\s*\{(.*?)\};", text, re.S):
+        if m.group(1) not in KEYS:
+            continue
+        symbols = re.search(r"\[([^\]]*)\]", m.group(2).replace("symbols[Group1]", ""))
+        names = [s.strip() for s in symbols.group(1).split(",")]
+        levels = [to_char(n, table) for n in names][:4]
+        layout[m.group(1)] = levels + [None] * (4 - len(levels))
+    missing = [k for k in KEYS if k not in layout]
+    if missing:
+        raise SystemExit(f"{variant}: keys missing from the compiled keymap: {missing}")
+    return layout
+
+
+def is_case_pair(lower, upper):
+    return (lower not in (None, DEAD_GRAVE) and upper not in (None, DEAD_GRAVE)
+            and lower != upper and lower.upper() == upper)
+
+
+# ---------------------------------------------------------------- Windows
+
+KEYNAMES = """KEYNAME
+
+01\tEsc
+0e\tBackspace
+0f\tTab
+1c\tEnter
+1d\tCtrl
+2a\tShift
+36\t"Right Shift"
+37\t"Num *"
+38\tAlt
+39\tSpace
+3a\t"Caps Lock"
+3b\tF1
+3c\tF2
+3d\tF3
+3e\tF4
+3f\tF5
+40\tF6
+41\tF7
+42\tF8
+43\tF9
+44\tF10
+45\tPause
+46\t"Scroll Lock"
+47\t"Num 7"
+48\t"Num 8"
+49\t"Num 9"
+4a\t"Num -"
+4b\t"Num 4"
+4c\t"Num 5"
+4d\t"Num 6"
+4e\t"Num +"
+4f\t"Num 1"
+50\t"Num 2"
+51\t"Num 3"
+52\t"Num 0"
+53\t"Num Del"
+54\t"Sys Req"
+57\tF11
+58\tF12
+7c\tF13
+7d\tF14
+7e\tF15
+7f\tF16
+80\tF17
+81\tF18
+82\tF19
+83\tF20
+84\tF21
+85\tF22
+86\tF23
+87\tF24
+
+KEYNAME_EXT
+
+1c\t"Num Enter"
+1d\t"Right Ctrl"
+35\t"Num /"
+37\t"Prnt Scrn"
+38\t"Right Alt"
+45\t"Num Lock"
+46\tBreak
+47\tHome
+48\tUp
+49\t"Page Up"
+4b\tLeft
+4d\tRight
+4f\tEnd
+50\tDown
+51\t"Page Down"
+52\tInsert
+53\tDelete
+54\t<00>
+56\tHelp
+5b\t"Left Windows"
+5c\t"Right Windows"
+5d\tApplication
+"""
+
+
+def klc_cell(char):
+    if char is None:
+        return "-1"
+    if char == DEAD_GRAVE:
+        return "0060@"
+    return "%04x" % ord(char)
+
+
+def write_klc(path, name, description, layout):
+    has_dead = any(DEAD_GRAVE in levels for levels in layout.values())
+    lines = [
+        f'KBD\t{name}\t"{description}"', "",
+        'COPYRIGHT\t"CC BY 4.0"', "",
+        'COMPANY\t"Macedonian frequency-based keyboard layouts"', "",
+        'LOCALENAME\t"mk-MK"', "",
+        'LOCALEID\t"0000042f"', "",
+        "VERSION\t1.0", "",
+        "SHIFTSTATE", "",
+        "0\t//Column 4",
+        "1\t//Column 5 : Shft",
+        "2\t//Column 6 :       Ctrl",
+        "6\t//Column 7 :       Ctrl Alt",
+        "7\t//Column 8 : Shft  Ctrl Alt", "",
+        "LAYOUT\t\t;an extra '@' at the end is a dead key", "",
+        "//SC\tVK_\t\tCap\t0\t1\t2\t6\t7",
+        "//--\t----\t\t----\t----\t----\t----\t----\t----", "",
+    ]
+    for key in ORDER:
+        scan, vk = KEYS[key][:2]
+        l1, l2, l3, l4 = layout[key]
+        if key == "SPCE":
+            cap, ctrl = 0, "0020"
+        else:
+            cap, ctrl = (1 if is_case_pair(l1, l2) else 0) + (4 if is_case_pair(l3, l4) else 0), "-1"
+        cells = [klc_cell(l1), klc_cell(l2), ctrl, klc_cell(l3), klc_cell(l4)]
+        shown = " ".join("-" if c is None else ("dead `" if c == DEAD_GRAVE else c) for c in (l1, l2, l3, l4))
+        lines.append(f"{scan}\t{vk}\t\t{cap}\t" + "\t".join(cells) + f"\t\t// {shown}")
+    lines += ["53\tDECIMAL\t\t0\t002c\t002c\t-1\t-1\t-1\t\t// decimal comma on the numeric keypad", ""]
+    if has_dead:
+        lines += ["DEADKEY\t0060", ""]
+        lines += [f"{ord(a):04x}\t{ord(b):04x}\t// {a} -> {b}" for a, b in GRAVE_PAIRS.items()]
+        lines.append("")
+    lines += KEYNAMES.split("\n")
+    if has_dead:
+        lines += ["KEYNAME_DEAD", "", '0060\t"GRAVE ACCENT"', ""]
+    lines += ["DESCRIPTIONS", "", f"0409\t{description}", "",
+              "LANGUAGENAMES", "", "0409\tMacedonian (North Macedonia)", "", "ENDKBD", ""]
+    with open(path, "w", encoding="utf-16", newline="") as f:     # UTF-16 with byte-order mark, CRLF
+        f.write("\r\n".join(lines))
+
+
+# ---------------------------------------------------------------- macOS
+
+def xml_char(char):
+    """A character as an XML attribute value; control characters as references (XML 1.1)."""
+    if ord(char) < 0x20 or ord(char) == 0x7F:
+        return '"&#x%04X;"' % ord(char)
+    return quoteattr(char)
+
+
+def write_keylayout(path, description, layout_id, layout):
+    has_dead = any(DEAD_GRAVE in levels for levels in layout.values())
+
+    def cell(code, char):
+        if char is None:
+            return None
+        if char == DEAD_GRAVE:
+            return f'<key code="{code}" action="dead_grave"/>'
+        if has_dead and char in GRAVE_PAIRS:
+            return f'<key code="{code}" action={quoteattr("grave_" + "%04X" % ord(char))}/>'
+        return f'<key code="{code}" output={xml_char(char)}/>'
+
+    def keymap(index, pick):
+        rows = [f'    <keyMap index="{index}">']
+        for key in ORDER:
+            entry = cell(KEYS[key][2], pick(key))
+            if entry:
+                rows.append("      " + entry)
+        for code, char in sorted(MAC_KEYPAD.items()):
+            rows.append(f'      <key code="{code}" output={xml_char(char)}/>')
+        rows.append(f'      <key code="65" output=","/>')
+        for code, value in sorted(MAC_FIXED.items()):
+            rows.append(f'      <key code="{code}" output={xml_char(chr(value))}/>')
+        rows.append("    </keyMap>")
+        return rows
+
+    def caps(key):
+        l1, l2 = layout[key][:2]
+        return l2 if is_case_pair(l1, l2) else l1
+
+    def option(key):                       # Option without a symbol of its own types the plain character
+        return layout[key][2] or layout[key][0]
+
+    def shift_option(key):
+        return layout[key][3] or layout[key][1]
+
+    def caps_option(key):
+        l3, l4 = layout[key][2:]
+        return (l4 if is_case_pair(l3, l4) else l3) or caps(key)
+
+    maps = [
+        ("", lambda k: layout[k][0]),
+        ("anyShift caps?", lambda k: layout[k][1]),
+        ("caps", caps),
+        ("anyOption", option),
+        ("anyShift caps? anyOption", shift_option),
+        ("caps anyOption", caps_option),
+        ("command anyShift? caps? anyOption? anyControl?", lambda k: KEYS[k][3]),   # shortcuts as on a US keyboard
+        ("anyControl anyShift? caps? anyOption?", lambda k: KEYS[k][3]),
+    ]
+    out = [
+        '<?xml version="1.1" encoding="UTF-8"?>',
+        '<!DOCTYPE keyboard SYSTEM "file://localhost/System/Library/DTDs/KeyboardLayout.dtd">',
+        "<!-- Generated by scripts/make_installers.py from xkb/symbols/mkopt. Not tried on macOS. -->",
+        f'<keyboard group="126" id="{layout_id}" name={quoteattr(description)} maxout="1">',
+        "  <layouts>",
+        '    <layout first="0" last="0" mapSet="keys" modifiers="modifiers"/>',
+        "  </layouts>",
+        '  <modifierMap id="modifiers" defaultIndex="0">',
+    ]
+    for index, (keys, _) in enumerate(maps):
+        out += [f'    <keyMapSelect mapIndex="{index}">', f'      <modifier keys="{keys}"/>', "    </keyMapSelect>"]
+    out += ["  </modifierMap>", '  <keyMapSet id="keys">']
+    for index, (_, pick) in enumerate(maps):
+        out += keymap(index, pick)
+    out.append("  </keyMapSet>")
+    if has_dead:
+        out.append("  <actions>")
+        out += ['    <action id="dead_grave">', '      <when state="none" next="grave"/>', "    </action>"]
+        for base, accented in GRAVE_PAIRS.items():
+            out += [f'    <action id={quoteattr("grave_" + "%04X" % ord(base))}>',
+                    f'      <when state="none" output={xml_char(base)}/>',
+                    f'      <when state="grave" output={xml_char(accented)}/>', "    </action>"]
+        out += ["  </actions>", "  <terminators>", '    <when state="grave" output="`"/>', "  </terminators>"]
+    out += ["</keyboard>", ""]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(out))
+
+
+def main():
+    table = keysym_table()
+    for sub in ("windows", "macos"):
+        os.makedirs(os.path.join(ROOT, "installers", sub), exist_ok=True)
+    for variant, name, description, layout_id in VARIANTS:
+        layout = resolve(variant, table)
+        write_klc(os.path.join(ROOT, "installers", "windows", name + ".klc"), name, description, layout)
+        write_keylayout(os.path.join(ROOT, "installers", "macos", name + ".keylayout"), description, layout_id, layout)
+        rows = ["".join((c if c not in (None, DEAD_GRAVE) else "·") for c in (layout[k][0] for k in ORDER if k[:2] == p))
+                for p in ("AD", "AC", "AB")]
+        print(f"{name:9s} {description:44s} " + " / ".join(rows))
+
+
+if __name__ == "__main__":
+    main()

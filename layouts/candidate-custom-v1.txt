@@ -1,0 +1,7 @@
+# Custom proposal: BDS keys and BDS punctuation (comma on Q, full stop on the digit row),
+# vowels under the left hand, only rare letters on the edge keys. stats=data/classla-web-mk-sample:0.5,data/opensubtitles-mk:0.5,
+# seed=1, cost=2.4905 (alternation cost 2.3258 + punctuation 0.1647)
+# Rows: Q..\ (13 keys), A..' (11 keys), Z../ (10 keys); _ = punctuation as in BDS
+_ у и ќ џ ц ч к л п х _ _
+с е а о ш м т н р в ф
+з ѕ љ њ ѓ г д б ј ж
