@@ -41,20 +41,32 @@ desktop candidates are not meant for touch screens. The phone layouts of the pap
 without installing anything; `./try-layout.sh off` restores the normal layouts. The script
 assumes the layout list `us,bg,mk,cn`; edit the two `NORMAL_` lines at its top to match yours.
 
-## Windows and macOS (untested)
+## Installing a layout (Linux; Windows and macOS untested)
 
-`installers/` holds sources of the same four layouts for the other two desktop systems. They are
+`installers/` holds the same four layouts for the three desktop systems. The files are
 generated from the XKB definitions by `scripts/make_installers.py`, so every key gives the same
-characters as on Linux (plain, Shift, AltGr or Option, and both together). **They were produced
-on Linux and have not been tried on Windows or macOS.** Reports are welcome.
+characters on each system (plain, Shift, AltGr or Option, and both together). **The Windows and
+macOS files were produced on Linux and have not been tried on those systems.** Reports are welcome.
 
-| Layout | Windows | macOS |
-|---|---|---|
-| Alternation | `installers/windows/mkalt.klc` | `installers/macos/mkalt.keylayout` |
-| Rolls | `installers/windows/mkrolls.klc` | `installers/macos/mkrolls.keylayout` |
-| BDS-based | `installers/windows/mkbds.klc` | `installers/macos/mkbds.keylayout` |
-| BDS-adjusted | `installers/windows/mkbdsadj.klc` | `installers/macos/mkbdsadj.keylayout` |
+| Layout | Linux | Windows | macOS |
+|---|---|---|---|
+| Alternation | `installers/linux/mkalt.sh` | `installers/windows/mkalt.klc` | `installers/macos/mkalt.keylayout` |
+| Rolls | `installers/linux/mkrolls.sh` | `installers/windows/mkrolls.klc` | `installers/macos/mkrolls.keylayout` |
+| BDS-based | `installers/linux/mkbds.sh` | `installers/windows/mkbds.klc` | `installers/macos/mkbds.keylayout` |
+| BDS-adjusted | `installers/linux/mkbdsadj.sh` | `installers/windows/mkbdsadj.klc` | `installers/macos/mkbdsadj.keylayout` |
 
+- Linux: run the script with `sudo sh`, for example `sudo sh installers/linux/mkbds.sh`, and
+  choose the layout in the keyboard settings of the desktop (it is listed under Macedonian; log
+  out and in if it does not show). Each script is a single file that needs nothing else from
+  this project. It adds the layout to the system Macedonian layout `mk` as a variant (`alt`,
+  `rolls`, `bds` or `bdsadj`) and lists it for the keyboard settings; the standard Macedonian
+  layout stays as it is, and several of the four can be installed side by side.
+  `sudo sh installers/linux/mkbds.sh --remove` takes the layout out again and leaves the system
+  files as they were. An update of the system package `xkb-data` (xkeyboard-config) also puts
+  the original files back, so the script has to be run again after it. The BDS-based layout is
+  installed this way on Debian 13 (Cinnamon, X11); the other three scripts were run only on a
+  copy of the system files, where the layouts compile to the same keys as the definitions in
+  `xkb/symbols/mkopt`.
 - Windows: open the `.klc` file in Microsoft Keyboard Layout Creator 1.4, choose
   *Project → Build DLL and Setup Package*, run the `setup.exe` it writes, and add the layout
   under the Macedonian language in the system settings. Uninstall it under *Apps* like any program.
@@ -145,7 +157,7 @@ versions of the app.
   - `reference-en-subtitles`, `reference-bg-subtitles`: English and Bulgarian counts for the model check.
 - `layouts/` – layout files (three rows of letters); `layouts/heliboard/` – the phone layouts and
   the desktop candidates carried over to the phone, as HeliBoard custom layouts.
-- `xkb/`, `installers/` – the candidates as Linux, Windows and macOS keyboard definitions.
+- `xkb/`, `installers/` – the candidates as XKB definitions and as installers for Linux, Windows and macOS.
 - `scripts/` – everything that produces the numbers. Run from the project root.
   - `corpus_stats.py`, `ngram_counts.py`, `wiki_text.py`, `web_texts.py`: counts from corpora;
   - `keymodel.py`, `score_layout.py`: key model and metrics;
@@ -168,7 +180,7 @@ versions of the app.
   - `keystroke_classes.py`, `keystroke_stats.py`, `keystroke_fit.py`: comparison with typing times;
   - `phone_model.py`, `phone_thumbs.py`: touch-screen models (one finger; two thumbs) and neighbour-key ambiguity;
     `phone_ports.py`: the desktop candidates carried over to the phone and scored with the two-thumb model;
-  - `make_xkb.py`: XKB definitions; `make_installers.py`: Windows and macOS sources from them;
+  - `make_xkb.py`: XKB definitions; `make_installers.py`: Linux, Windows and macOS installers from them;
     `make_heliboard.py`: HeliBoard files of the phone layouts and of the desktop candidates;
     `make_paper_tables.py`: every table and number in the paper.
 - `results/` – outputs of the scripts that the paper reads.
