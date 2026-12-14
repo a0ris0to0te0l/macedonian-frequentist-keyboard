@@ -63,7 +63,9 @@ macOS files were produced on Linux and have not been tried on those systems.** R
   layout stays as it is, and several of the four can be installed side by side.
   `sudo sh installers/linux/mkbds.sh --remove` takes the layout out again and leaves the system
   files as they were. An update of the system package `xkb-data` (xkeyboard-config) also puts
-  the original files back, so the script has to be run again after it. The BDS-based layout is
+  the original files back, so the script has to be run again after it. Where IBus is installed,
+  the script also adds the layout to the keyboard layouts that IBus lists (run `ibus restart`
+  and add it in the IBus preferences). The BDS-based layout is
   installed this way on Debian 13 (Cinnamon, X11); the other three scripts were run only on a
   copy of the system files, where the layouts compile to the same keys as the definitions in
   `xkb/symbols/mkopt`.
